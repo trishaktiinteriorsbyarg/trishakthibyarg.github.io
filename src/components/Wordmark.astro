@@ -1,0 +1,12 @@
+---
+interface Props {
+  class?: string;
+  /** `plaster` for light grounds, `ink` for dark ones. */
+  tone?: 'plaster' | 'ink';
+}
+const { class: className = '', tone = 'plaster' } = Astro.props;
+---
+
+<span class:list={['font-display font-semibold tracking-normal whitespace-nowrap', className]}>
+  TriShakti <em class:list={['font-medium italic', tone === 'ink' ? 'text-brass-light' : 'text-clay']}>by ARG</em>
+</span>

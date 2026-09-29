@@ -1,96 +1,66 @@
-# Stone: Astro Theme
+# TriShakti by ARG
 
-Stone is a free and open-source Astro theme specially designed for Business, Marketing, SaaS and Startup websites.
+Website for TriShakti by ARG, an interior design and execution studio in Hyderabad. Built with Astro 7, Tailwind 4 and TypeScript, deployed to GitHub Pages at www.trishakthibyarg.com.
 
-## Key Features:
+## Run it
 
-- **Built with Tailwind CSS & Alpine.js**
-- **5+ Pages**
-- **15+ Sections**
-- Clean & Modern Design
-- Fully Responsive
-- Dark & Light Mode
-- Fast & Performant
-- Super Lightweight
-- View Transitions (experimental)
-- **Prettier** Code Formatter
-- **Google Fonts**
-- **Remix Icons**
-- Free Updates
+Node 22.12 or newer.
 
-## Getting Started
-
-### Requirements
-
-- Basic knowledge of Astro, HTML and CSS.
-- Text editor (We recommend Visual Studio Code)
-- Node.js 18 or higher.
-
-### Install dependencies
-
-Navigate to your project folder and install its dependencies:
-
-```
+```bash
 npm install
-```
-
-### Start
-
-Once the installation is done, you can now run your app:
-
-```
 npm run dev
 ```
 
-This runs the app in development mode. Open http://localhost:3000 to view it in the browser.
+The dev server runs at http://localhost:4321 and shows draft projects. `npm run build` writes the production site to `dist/` without them.
 
-### Build
+## Add or edit a project
 
+Each project is a folder in `src/content/projects/<slug>/` with an `index.md`. The frontmatter holds the facts and media, and the markdown body is the brief. The schema lives in `src/content.config.ts`.
+
+- `draft: true` keeps a project out of production. It still renders in `npm run dev`, and in `npm run build:drafts` for a review build.
+- Place, year, area and duration are optional. A draft preview shows each missing one as `[to confirm]`. A published project leaves that row out.
+- `room` groups gallery photos into chapters on the project page. `highlight: true` picks the two stills shown beside the project on the home page.
+- `films` lists video loops by name. Each name needs `public/video/<name>.mp4` and `.webm`, plus a poster image.
+- `materialRefs` links the project to groups on the Materials page.
+
+## Media
+
+Client originals go in `Archive/`, which git ignores. `scripts/media.config.mjs` lists every still and loop the site uses: source file, timestamp, crop and treatment. To rebuild them:
+
+```bash
+npm run media
 ```
+
+`npm run media stills`, `npm run media loops` or `npm run media <name>` rebuild a subset. You need ffmpeg with libx264 and libvpx-vp9.
+
+Two notes on the sources. The Instagram reels carry a logo badge in a top corner, so their crops start below it. The WhatsApp clips sent at 19.22.57 to 19.23.01 were filmed on a phone and stored sideways, so they need `transpose: true`.
+
+Phone photos lean because the camera tilts. `scripts/straighten.py` finds the near-vertical edges in each photo, corrects them to true verticals, and fills in small stray objects such as a carton on the floor from the wall around them. It writes the results to `Archive/Straightened/`, and `media.config.mjs` reads the stills from there. It needs Python with OpenCV, in a virtual environment:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install opencv-python-headless numpy
+.venv/bin/python scripts/straighten.py
+npm run media stills
+```
+
+To add a photo, add a job to the list at the top of `straighten.py`. Run it before `npm run media`.
+
+## Before launch
+
+```bash
 npm run build
+npm run check:launch
 ```
 
-This builds the app for production to the `./dist/` folder.
+The launch check lists every bracketed placeholder still visible on a built page, such as `[Grade]` or `[to confirm]`, and fails until none are left. The list is also the set of facts the studio still has to supply.
 
-## Project Structure
+## Configuration
 
-Inside the project, you'll see the following folders and files:
+Copy `.env.example` to `.env` and set `PUBLIC_WEB3FORMS_KEY` so the contact form can send. The GitHub Actions workflow reads the same key from a repository secret of that name.
 
-```
-/
-├── public/
-├── src/
-│   ├── components/
-│   ├── layouts/
-│   └── pages/
-├── .prettierrc
-├── astro.config.mjs
-├── package-lock.json
-├── package.json
-├── README.md
-├── tailwind.config.cjs
-└── tsconfig.json
-```
+Business details (phone, email, WhatsApp, Instagram, address) all live in `src/data/site.ts`. The rest of the site reads them from there.
 
-- `public/*` - Any static assets (images, fonts, icons, ...)
-- `src/*` - Project source code (components, pages, ...)
-- `src/components/*` - Reusable Astro components used to build pages.
-- `src/layouts/*` - Astro components that define the UI structure shared by one or more pages..
-- `src/pages/*` - Astro components used to create new pages on your site. Each page is exposed as a route based on its file name.
-- `.prettierrc` - Prettier configuration file.
-- `astro.config.mjs` - Astro configuration file.
-- `package.json` - File used by JavaScript package managers to manage your dependencies. It also defines the scripts that are commonly used to run Astro.
-- `tailwind.config.cjs` - Tailwind configuration file. The theme section is where you define your color palette and fonts.
-- `tsconfig.json` - TypeScript configuration file.
+## Deploy
 
-## Deployment
-
-Ready to build and deploy your site? Follow the [official documentation](https://docs.astro.build/en/guides/deploy/).
-
-## Support
-
-If you have any questions or suggestions do not hesitate to contact me.
-
-## License
-
-This project is licensed under the terms of the MIT license.
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes it to GitHub Pages. `public/CNAME` sets the domain.

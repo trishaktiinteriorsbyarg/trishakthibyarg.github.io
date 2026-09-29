@@ -1,0 +1,27 @@
+---
+/* Label / value rows with hairlines; the first rule is brass, like a schedule's header line. */
+interface Props {
+  rows: { label: string; value: string; href?: string }[];
+  class?: string;
+}
+const { rows, class: className } = Astro.props;
+---
+
+<dl class:list={['text-[14px]', className]}>
+  {
+    rows.map(({ label, value, href }, i) => (
+      <div class:list={['grid grid-cols-[minmax(0,11rem)_1fr] gap-6 border-t py-3.5', i === 0 ? 'border-brass' : 'border-current/15']}>
+        <dt class="caps pt-1 opacity-70">{label}</dt>
+        <dd class:list={['num', value.startsWith('[') && 'opacity-60']}>
+          {href ? (
+            <a class="link-static" href={href}>
+              {value}
+            </a>
+          ) : (
+            value
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>

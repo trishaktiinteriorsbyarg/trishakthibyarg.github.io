@@ -1,0 +1,30 @@
+---
+/*
+ * Drawing-sheet label: "02 ── Process". Only the number carries colour.
+ * Without `no`, a coloured rule stands in for it: supplementary sections that
+ * sit outside the numbered sequence (films, other work, client notes).
+ */
+interface Props {
+  no?: string;
+  name: string;
+  dark?: boolean;
+  as?: 'p' | 'h2' | 'span';
+  class?: string;
+  id?: string;
+}
+const { no, name, dark = false, as: Tag = 'p', class: className, id } = Astro.props;
+---
+
+<Tag id={id} class:list={['label flex items-center gap-3', className]}>
+  {
+    no ? (
+      <>
+        <span class:list={['num', dark ? 'text-brass-light' : 'text-clay']}>{no}</span>
+        <span class="h-px w-8 bg-current opacity-30" aria-hidden="true" />
+      </>
+    ) : (
+      <span class:list={['h-px w-8', dark ? 'bg-brass-light' : 'bg-clay']} aria-hidden="true" />
+    )
+  }
+  <span class="opacity-75">{name}</span>
+</Tag>

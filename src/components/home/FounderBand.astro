@@ -1,0 +1,30 @@
+---
+/*
+ * The founder, introduced through a drawing: a drafted pooja door elevation in
+ * brass line. Until the studio confirms who presents the reels, no film of a
+ * person sits next to the founder's name (docs/content-requests.md, Consent).
+ */
+import DoorElevation from '../DoorElevation.astro';
+import SheetLabel from '../SheetLabel.astro';
+import { site } from '../../data/site';
+---
+
+<section class="on-dark bg-walnut" aria-labelledby="founder-title">
+  <div class="wrap grid gap-12 py-20 md:grid-cols-12 md:items-center md:gap-10 md:py-32">
+    <figure class="md:col-span-5 md:col-start-1">
+      <div class="mx-auto w-full max-w-[400px] border border-plaster/12 p-5 md:p-7">
+        <DoorElevation class="block aspect-[4/5] w-full text-brass-light" label="Drawing of a pooja door: an arch-headed frame with a kalash above two leaves cut in a lotus jaali, with dimension lines" />
+      </div>
+      <figcaption class="label mt-5 text-center">Drawing: a pooja door with a lotus jaali</figcaption>
+    </figure>
+    <div class="md:col-span-6 md:col-start-7">
+      <SheetLabel no="04" name="Studio" dark class="mb-8 md:mb-10" />
+      <h2 id="founder-title" class="display-m max-w-[20ch]">The person who draws your home is on site while it is built.</h2>
+      <div class="mt-10 border-t border-plaster/15 pt-6">
+        <p class="text-[15px] font-medium">{site.founder.name}</p>
+        <p class="label mt-0.5 text-sage">{site.founder.role}</p>
+      </div>
+      <a href="/studio/" class="link label-lg mt-10 inline-block text-brass-light">About the studio <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>

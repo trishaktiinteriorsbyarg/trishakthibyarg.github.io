@@ -1,0 +1,132 @@
+---
+import Wordmark from './Wordmark.astro';
+import Mandala from './Mandala.astro';
+import WhatsAppIcon from './icons/WhatsAppIcon.astro';
+import { nav, site, whatsappUrl } from '../data/site';
+
+interface Props {
+  /** `dark` sits over the ink hero on the home page. */
+  tone?: 'light' | 'dark';
+}
+const { tone = 'light' } = Astro.props;
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(href);
+const dark = tone === 'dark';
+const menuLinks = [...nav, { href: '/contact/', label: 'Contact' }];
+const newTab = ' (opens in a new tab)';
+---
+
+<header class:list={['site-header z-40', dark ? 'on-dark absolute inset-x-0 top-0 text-cream' : 'relative text-rosewood']}>
+  <div class="wrap flex h-16 items-center justify-between gap-8 md:h-24">
+    <a href="/" class="text-[19px] md:text-[23px]" aria-label="TriShakti by ARG, home">
+      <Wordmark tone={dark ? 'ink' : 'plaster'} />
+    </a>
+
+    <nav aria-label="Primary" class="hidden items-center gap-9 lg:flex">
+      {
+        nav.map(({ href, label }) => (
+          <a href={href} class="link label-lg py-1" aria-current={isCurrent(href) ? 'page' : undefined}>
+            {label}
+          </a>
+        ))
+      }
+      <a href="/contact/" class:list={['btn ml-3 min-h-11 px-5', dark ? 'btn-line-light' : 'btn-clay']}>Enquire</a>
+    </nav>
+
+    <div class="-mr-2 flex items-center gap-1 lg:hidden">
+      <a href={whatsappUrl()} class="flex size-11 items-center justify-center" aria-label={`Message us on WhatsApp${newTab}`} rel="noopener" target="_blank">
+        <WhatsAppIcon size={19} />
+      </a>
+      <button type="button" class="label-lg flex h-11 items-center px-2" command="show-modal" commandfor="site-menu" aria-haspopup="dialog" data-menu-open>
+        Menu
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="site-menu" class="site-menu on-dark bg-ink text-plaster" aria-label="Site menu">
+  <div class="relative flex min-h-full flex-col">
+    <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <Mandala class="absolute -right-24 -bottom-24 size-72 text-brass/25" />
+    </div>
+    <div class="wrap relative flex h-16 items-center justify-between md:h-24">
+      <a href="/" class="text-[19px] md:text-[23px]"><Wordmark tone="ink" /></a>
+      <button type="button" class="label-lg -mr-2 flex h-11 items-center px-2" command="close" commandfor="site-menu" autofocus data-menu-close>
+        Close
+      </button>
+    </div>
+    <nav aria-label="Menu" class="wrap relative mt-8 flex flex-col">
+      {
+        menuLinks.map(({ href, label }, i) => (
+          <a href={href} class="group flex items-baseline gap-5 border-b border-ink-soft py-4" aria-current={isCurrent(href) ? 'page' : undefined}>
+            <span class="label num text-brass-light">{String(i + 1).padStart(2, '0')}</span>
+            <span class="display-m group-aria-[current=page]:italic">{label}</span>
+          </a>
+        ))
+      }
+    </nav>
+    <div class="wrap relative mt-auto grid gap-2 pt-12 pb-10 text-[15px]">
+      <a href={`tel:${site.phone.e164}`}>{site.phone.display}</a>
+      <a href={whatsappUrl()} rel="noopener" target="_blank">WhatsApp<span class="sr-only">{newTab}</span></a>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <a href={site.instagram.url} rel="noopener" target="_blank">Instagram<span class="sr-only">{newTab}</span></a>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .site-menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    opacity: 0;
+    translate: 0 -12px;
+    transition:
+      opacity 320ms var(--ease-out),
+      translate 320ms var(--ease-out),
+      display 320ms allow-discrete,
+      overlay 320ms allow-discrete;
+  }
+  .site-menu[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    .site-menu[open] {
+      opacity: 0;
+      translate: 0 -12px;
+    }
+  }
+  .site-menu::backdrop {
+    background: transparent;
+  }
+  :global(html:has(#site-menu[open])) {
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-menu {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const menu = document.getElementById('site-menu') as HTMLDialogElement | null;
+  if (menu) {
+    // Invoker commands open and close the dialog natively; older browsers get the same behaviour here.
+    if (!('command' in HTMLButtonElement.prototype)) {
+      document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu.showModal());
+      menu.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+    }
+    // Close before navigating so the menu is not restored open from the back/forward cache.
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.close()));
+  }
+</script>

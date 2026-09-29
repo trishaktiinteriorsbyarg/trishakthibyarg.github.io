@@ -1,0 +1,330 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Arch from '../../components/Arch.astro';
+import Film from '../../components/Film.astro';
+import Figure from '../../components/Figure.astro';
+import SheetLabel from '../../components/SheetLabel.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { getProjects, projectHref, coverTransition, sheetNo, roomsOf, figureNumbers, type Project, type Photo } from '../../lib/projects';
+import { materialGroups } from '../../data/materials';
+import { site } from '../../data/site';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, index: i, next: projects[(i + 1) % projects.length] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+  index: number;
+  next: Project;
+}
+
+const { project, index, next } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const dark = d.tone !== 'plaster';
+const no = sheetNo(index);
+// Missing facts show as [to confirm] in a draft preview and are left out once published.
+const tbc = d.draft ? '[to confirm]' : null;
+
+const specs = [
+  { k: 'Type', v: d.subtype },
+  { k: 'Place', v: d.location ?? tbc },
+  { k: 'Scope', v: d.scope },
+  { k: 'Area', v: d.areaSqft ? `${d.areaSqft.toLocaleString('en-IN')} sq ft` : tbc },
+  { k: 'Duration', v: d.durationWeeks ? `${d.durationWeeks} weeks` : tbc },
+  { k: 'Year', v: d.year ? String(d.year) : tbc },
+].filter((s): s is { k: string; v: string } => s.v != null);
+
+const rooms = roomsOf(project);
+const figs = figureNumbers(project, index);
+
+// Lay out a room: landscapes run wide, portraits pair up, a lone portrait sits offset.
+const rowsFor = (photos: Photo[]) => {
+  const rows: { kind: 'wide' | 'pair' | 'single'; items: Photo[] }[] = [];
+  let pending: Photo[] = [];
+  const flush = () => {
+    if (pending.length) rows.push({ kind: pending.length === 2 ? 'pair' : 'single', items: pending });
+    pending = [];
+  };
+  for (const p of photos) {
+    if (p.src.width > p.src.height) {
+      flush();
+      rows.push({ kind: 'wide', items: [p] });
+    } else {
+      pending.push(p);
+      if (pending.length === 2) flush();
+    }
+  }
+  flush();
+  return rows;
+};
+
+const [leadFilm, ...moreFilms] = d.films;
+const refs = materialGroups.filter((g) => d.materialRefs.includes(g.id));
+
+// Section letters follow the sections this project actually has.
+const present = ['brief', d.drawnBuilt.length && 'drawn', 'rooms', moreFilms.length && 'films', d.beforeAfter.length && 'before'].filter(Boolean) as string[];
+const letter = (key: string) => String.fromCharCode(65 + present.indexOf(key));
+
+// Three films share one row from 640px, so none is left alone on a second row.
+const filmCols = moreFilms.length === 3 ? 'sm:grid-cols-3' : moreFilms.length >= 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-2';
+
+const pageUrl = new URL(projectHref(project), Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: d.title,
+    description: d.summary,
+    about: [d.subtype, d.location].filter(Boolean).join(', '),
+    url: pageUrl,
+    ...(d.year && { dateCreated: String(d.year) }),
+    ...(d.location && { locationCreated: { '@type': 'Place', name: `${d.location}, ${d.city ?? site.city}` } }),
+    creator: { '@id': `${site.url}/#business` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Work', item: new URL('/work/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: d.title, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Base title={d.title} description={d.summary} image={d.cover.src} type="article" jsonLd={jsonLd} noindex={d.draft} sheet={{ no, name: d.title }}>
+  {
+    d.draft && (
+      <p class="bg-brass/15 py-2.5 text-center text-[13px] text-rosewood">
+        Draft preview. Facts in brackets are waiting on the studio; this page is not published.
+      </p>
+    )
+  }
+
+  <section class:list={[dark && 'on-dark', d.tone === 'walnut' && 'bg-walnut', d.tone === 'ink' && 'bg-ink']}>
+    <div class="wrap grid gap-10 pt-10 pb-16 md:pt-14 md:pb-24 lg:grid-cols-12 lg:gap-x-10">
+      <div class="lg:col-span-6 lg:row-start-1 lg:self-end">
+        <nav aria-label="Breadcrumb" class="label flex items-center gap-3">
+          <a href="/work/" class="link"><span class:list={['num', dark ? 'text-brass-light' : 'text-clay']}>01</span> Work</a>
+          <span class="h-px w-6 bg-current opacity-30" aria-hidden="true"></span>
+          <span aria-current="page"><span class="num opacity-75">{no}</span> <span class="opacity-75">{d.title}</span></span>
+        </nav>
+        <h1 class="display-l mt-8 md:mt-12">{d.title}</h1>
+        <p class="lede mt-6 max-w-[28ch] opacity-90">{d.thesis}</p>
+      </div>
+      <div class="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+        <Figure
+          src={d.cover.src}
+          alt={d.cover.alt}
+          ratio="4/5"
+          sizes="(min-width: 1024px) 520px, 100vw"
+          eager
+          transitionName={coverTransition(project)}
+          class="mx-auto max-w-[520px]"
+        />
+      </div>
+      <dl class="grid grid-cols-2 border-t border-current/20 sm:grid-cols-3 lg:col-span-6 lg:row-start-2 lg:self-start">
+        {
+          specs.map(({ k, v }) => (
+            <div class="border-b border-current/15 py-4 pr-4">
+              <dt class="caps opacity-70">{k}</dt>
+              <dd class:list={['num mt-1.5 text-[15px] leading-snug', v.startsWith('[') && 'opacity-55']}>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap grid gap-12 py-20 md:py-28 lg:grid-cols-12 lg:gap-x-10" aria-labelledby="brief-title">
+    <div class="lg:col-span-4">
+      <div class="lg:sticky lg:top-24">
+        <SheetLabel no={letter('brief')} name="The brief" as="h2" id="brief-title" />
+        {
+          leadFilm && (
+            <Arch ratio="4/5" class="reveal mt-10 hidden w-full max-w-[340px] lg:block">
+              <Film name={leadFilm.name} poster={leadFilm.poster} label={leadFilm.label} sizes="340px" />
+            </Arch>
+          )
+        }
+      </div>
+    </div>
+    <div class="lg:col-span-7 lg:col-start-6">
+      <div class="prose-brief max-w-[62ch]"><Content /></div>
+      {
+        leadFilm && (
+          <Arch ratio="4/5" class="reveal mt-12 w-full max-w-[420px] lg:hidden">
+            <Film name={leadFilm.name} poster={leadFilm.poster} label={leadFilm.label} sizes="100vw" />
+          </Arch>
+        )
+      }
+      <div class="mt-16">
+        <h3 class="caps mb-4 text-muted">Made with</h3>
+        <ul class="border-t border-brass">
+          {d.materials.map((m) => <li class="border-b border-hairline py-3.5 text-[15px]">{m}</li>)}
+        </ul>
+        {
+          refs.length > 0 && (
+            <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-muted">
+              Grades:
+              {refs.map((g) => (
+                <a href={`/materials/#${g.id}`} class="link-static text-rosewood">
+                  {g.title}
+                </a>
+              ))}
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    d.drawnBuilt.length > 0 && (
+      <section class="on-dark bg-ink" aria-labelledby="drawn-title">
+        <div class="wrap py-20 md:py-28">
+          <SheetLabel no={letter('drawn')} name="Drawn, then built" dark as="h2" id="drawn-title" class="mb-8 md:mb-10" />
+          <div class="grid gap-16">
+            {d.drawnBuilt.map((pair) => (
+              <div>
+                <div class="grid gap-6 md:grid-cols-2 md:gap-8">
+                  <div class="reveal">
+                    <p class="caps mb-3 text-sage">Drawn</p>
+                    <Figure src={pair.drawn.src} alt={pair.drawn.alt} ratio="16/9" sizes="(min-width: 768px) 45vw, 100vw" caption={pair.credit} />
+                  </div>
+                  <div class="reveal">
+                    <p class="caps mb-3 text-sage">Built</p>
+                    <Figure src={pair.built.src} alt={pair.built.alt} ratio="16/9" sizes="(min-width: 768px) 45vw, 100vw" caption={pair.caption} />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    rooms.map(({ room, photos }, ri) => (
+      <section class="wrap border-t border-hairline py-16 md:py-24" aria-labelledby={`room-${ri}`}>
+        <div class="grid gap-10 lg:grid-cols-12 lg:gap-x-10">
+          <div class="lg:col-span-3">
+            <div class="lg:sticky lg:top-24">
+              <SheetLabel no={`${letter('rooms')}.${ri + 1}`} name={room} as="h2" id={`room-${ri}`} />
+            </div>
+          </div>
+          <div class="grid gap-10 md:gap-14 lg:col-span-9">
+            {rowsFor(photos).map((row) =>
+              row.kind === 'wide' ? (
+                <Figure src={row.items[0].src} alt={row.items[0].alt} caption={row.items[0].caption} fig={figs.get(row.items[0].src.src)} sizes="(min-width: 1024px) 75vw, 100vw" class="reveal" />
+              ) : row.kind === 'pair' ? (
+                <div class="grid grid-cols-2 gap-4 md:gap-8">
+                  {row.items.map((p, pi) => (
+                    <Figure
+                      src={p.src}
+                      alt={p.alt}
+                      caption={p.caption}
+                      fig={figs.get(p.src.src)}
+                      ratio="4/5"
+                      sizes="(min-width: 1024px) 36vw, 50vw"
+                      class:list={['reveal', pi === 1 && 'md:mt-20']}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <Figure
+                  src={row.items[0].src}
+                  alt={row.items[0].alt}
+                  caption={row.items[0].caption}
+                  fig={figs.get(row.items[0].src.src)}
+                  ratio="4/5"
+                  sizes="(min-width: 1024px) 36vw, 70vw"
+                  class="reveal w-[70%] md:ml-[20%] md:w-1/2"
+                />
+              ),
+            )}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    moreFilms.length > 0 && (
+      <section class="on-dark bg-ink" aria-labelledby="films-title">
+        <div class="wrap py-20 md:py-28">
+          <SheetLabel no={letter('films')} name="On film" dark as="h2" id="films-title" class="mb-8 md:mb-10" />
+          {moreFilms.length === 1 ? (
+            <div class="grid items-end gap-6 sm:grid-cols-[minmax(0,320px)_1fr] sm:gap-10">
+              <Arch ratio="4/5" class="reveal w-full max-w-[320px]">
+                <Film name={moreFilms[0].name} poster={moreFilms[0].poster} label={moreFilms[0].label} sizes="320px" />
+              </Arch>
+              <p class="max-w-sm border-t border-plaster/20 pt-3 text-[15px] text-plaster/80">{moreFilms[0].label}</p>
+            </div>
+          ) : (
+            <ul class:list={['snap-row -mx-(--gutter) gap-4 px-(--gutter) sm:mx-0 sm:grid sm:gap-6 sm:overflow-visible sm:px-0', filmCols]}>
+              {moreFilms.map((f) => (
+                <li class="w-[70vw] scroll-ml-(--gutter) sm:w-auto">
+                  <Arch ratio="4/5" class="reveal">
+                    <Film name={f.name} poster={f.poster} label={f.label} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 32vw, 70vw" />
+                  </Arch>
+                  <p class="mt-4 border-t border-plaster/20 pt-3 text-[14px] text-plaster/80">{f.label}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    d.beforeAfter.length > 0 && (
+      <section class="wrap border-t border-hairline py-16 md:py-24" aria-labelledby="ba-title">
+        <SheetLabel no={letter('before')} name="Before and after" as="h2" id="ba-title" class="mb-8 md:mb-10" />
+        <div class="grid gap-14">
+          {d.beforeAfter.map((pair) => (
+            <div class="grid grid-cols-2 gap-4 md:gap-8">
+              <Figure src={pair.before.src} alt={pair.before.alt} caption="Before" ratio="4/5" sizes="50vw" />
+              <Figure src={pair.after.src} alt={pair.after.alt} caption="After" ratio="4/5" sizes="50vw" />
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    next.id !== project.id && (
+      <section class="border-t border-hairline">
+        <div class="group wrap relative grid items-center gap-8 py-16 md:grid-cols-[1fr_auto] md:py-24">
+          <div>
+            <p class="label text-muted">Next project</p>
+            <p class="display-l mt-4 group-hover:italic">
+              <a href={projectHref(next)} class="after:absolute after:inset-0">
+                <span class="sr-only">Next project: </span>
+                {next.data.title}
+              </a>{' '}
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </p>
+            <p class="mt-4 max-w-md text-[15px] text-muted">{next.data.thesis}</p>
+          </div>
+          <Figure src={next.data.cover.src} alt="" ratio="4/5" sizes="200px" class="hidden w-[200px] md:block" />
+        </div>
+      </section>
+    )
+  }
+
+  <ContactBand title="Start a project like this one." />
+</Base>

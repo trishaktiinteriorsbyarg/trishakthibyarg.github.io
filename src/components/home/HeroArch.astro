@@ -1,0 +1,313 @@
+---
+/*
+ * Home hero. The studio's one properly shot film sits inside a jharokha arch,
+ * flanked by the headline. Scrolling opens the arch: the cap flattens (--open
+ * drives the mask height in .arch) and the frame grows to full bleed. Driven by
+ * a scroll timeline, no JS. Without support, or with reduced motion, the
+ * static arch composition is the design.
+ *
+ * Layout-shift note: the stage's vertical offset lives in `translate`, not
+ * `top`, so opening the arch never registers as a layout shift (CLS).
+ */
+import Film from '../Film.astro';
+import heroPoster from '../../assets/media/hero-poster.jpg';
+import heroPosterPortrait from '../../assets/media/hero-poster-portrait.jpg';
+import { site } from '../../data/site';
+
+interface Props {
+  project?: { href: string; title: string };
+}
+const { project } = Astro.props;
+---
+
+<section class="hero on-dark relative bg-ink" aria-labelledby="hero-title">
+  <div class="hero-pin">
+    <div class="hero-stage arch-box">
+      <div class="arch absolute inset-0 overflow-hidden bg-ink-panel">
+        <Film
+          name="hero"
+          poster={heroPoster}
+          portrait={{ name: 'hero-portrait', poster: heroPosterPortrait }}
+          label="Walkthrough of a finished home: the pooja niche, the kitchen, two bedrooms, a backlit Radha-Krishna artwork and the pooja wall"
+          sizes="100vw"
+          eager
+          controlClass="hero-control"
+        />
+        <div class="hero-scrim pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      </div>
+      <div class="hero-line pointer-events-none text-brass-light/70" aria-hidden="true">
+        <svg viewBox="0 0 100 52" preserveAspectRatio="none">
+          <path
+            d="M0 52V29C0 13.5 20 5.2 38.5 2.4 44.8 1.5 48.4.9 50 0c1.6.9 5.2 1.5 11.5 2.4C80 5.2 100 13.5 100 29V52"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1"
+            vector-effect="non-scaling-stroke"></path>
+        </svg>
+        <div class="hero-line-sides"></div>
+      </div>
+    </div>
+
+    <div class="hero-copy">
+      <h1 id="hero-title" class="hero-title display-xl">
+        <span class="hero-word hero-left">Drawn,</span>
+        <span class="hero-word hero-right"><em>then built.</em></span>
+      </h1>
+      <p class="hero-lede">An interior design and execution studio in {site.city}.</p>
+    </div>
+
+    <div class="hero-caption">
+      <p class="label text-cream">A finished home, dressed for the griha pravesam</p>
+      {
+        project && (
+          <a href={project.href} class="link label-lg mt-1.5 inline-block text-cream">
+            See the {project.title} <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Phones: headline on top, arch rising from the bottom edge. */
+  .hero {
+    --w0: calc(100vw - 2 * var(--gutter));
+    --h0: min(50svh, calc(100svh - 340px));
+    --top0: calc(100svh - var(--h0) - var(--gutter));
+  }
+  .hero-pin {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+  }
+  .hero-stage {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    translate: -50% calc(var(--top0) * (1 - var(--open)));
+    width: calc(var(--w0) + (100% - var(--w0)) * var(--open));
+    height: calc(var(--h0) + (100% - var(--h0)) * var(--open));
+  }
+
+  /* Brass moulding inside the arch: the same cap geometry as the mask, so the
+     line follows the opening at every stage ratio. */
+  .hero-line {
+    position: absolute;
+    inset: 12px;
+    container-type: inline-size;
+    opacity: calc(1 - var(--open) * 3);
+  }
+  .hero-line svg {
+    display: block;
+    width: 100%;
+    height: 52cqi;
+    overflow: visible;
+  }
+  /* Absolute and clipped, not stacked under the SVG: an in-flow box here
+     would move as the stage widens and count as layout shift. */
+  .hero-line-sides {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(52cqi 0 0 0);
+    border-inline: 1px solid currentColor;
+  }
+
+  /* Bottom scrim so the caption reads over bright white rooms. Sized in px
+     from the bottom edge, because the caption is placed in px: a percentage
+     scrim thins out under the caption on short arches. On phones the caption
+     sits inside the arch from the start, so the scrim is always on. */
+  .hero-scrim {
+    background: linear-gradient(to top, rgb(20 14 10 / 0.84), rgb(20 14 10 / 0.6) 120px, transparent 230px);
+  }
+
+  .hero-copy {
+    position: absolute;
+    top: 84px;
+    left: var(--edge);
+    right: var(--edge);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: var(--color-cream);
+    pointer-events: none;
+    opacity: calc(1 - var(--open) * 1.6);
+  }
+  .hero-title {
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-word {
+    display: block;
+  }
+  .hero-left {
+    translate: calc(var(--open) * -18vw) 0;
+  }
+  .hero-right {
+    translate: calc(var(--open) * 18vw) 0;
+  }
+  .hero-right em {
+    color: var(--color-brass-light);
+  }
+  .hero-lede {
+    max-width: 30ch;
+    font-size: 15px;
+    line-height: 1.6;
+    color: color-mix(in oklab, var(--color-plaster) 82%, transparent);
+  }
+
+  .hero-caption {
+    position: absolute;
+    left: calc(var(--edge) + 18px);
+    right: 84px;
+    bottom: calc(var(--gutter) + 18px);
+    text-shadow: 0 1px 14px rgb(20 14 10 / 0.55);
+    /* The box spans the arch; only the link takes pointer events, so the
+       film's pause toggle underneath stays reachable. */
+    pointer-events: none;
+  }
+  .hero-caption a {
+    pointer-events: auto;
+  }
+  :global(.hero-control) {
+    left: auto !important;
+    right: 16px;
+  }
+
+  /* Tablets: keep the arch taller than it is wide, centred under the headline. */
+  @media (min-width: 37.5rem) and (max-width: 63.99rem) {
+    .hero {
+      --h0: 54svh;
+      --w0: min(100vw - 2 * var(--gutter), 54svh * 0.8);
+    }
+    .hero-caption {
+      left: calc(50% - var(--w0) / 2 + 18px);
+      right: calc(50% - var(--w0) / 2 + 72px);
+    }
+  }
+
+  /* Desktop: the arch in the middle, the two words either side of it, the
+     line under "then built." */
+  @media (min-width: 64rem) {
+    .hero {
+      /* Every term is capped at its 1440px value, like --edge, so the one-row
+         composition holds on 1680, 1920 and 2560 wide screens. */
+      --w0: min(31vw, 446px, calc(64svh * 0.72));
+      --h0: 64svh;
+      --top0: 22svh;
+      --side: calc(50% - var(--w0) / 2 - min(3vw, 43px));
+    }
+    .hero-copy {
+      top: auto;
+      /* Leaves room for the film caption under "Drawn," on the left. */
+      bottom: max(7svh, 108px);
+      gap: 1.5rem;
+    }
+    .hero-title {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: clamp(3.4rem, 0.4rem + min(6.4vw, 92px), 8.25rem);
+    }
+    .hero-word {
+      white-space: nowrap;
+    }
+    .hero-left,
+    .hero-right {
+      width: var(--side);
+    }
+    .hero-lede {
+      align-self: flex-end;
+      width: var(--side);
+      max-width: none;
+      font-size: 16px;
+    }
+    .hero-caption {
+      left: var(--edge);
+      right: auto;
+      bottom: 36px;
+      max-width: calc(var(--side) - 2rem);
+    }
+    .hero-scrim {
+      opacity: var(--open);
+    }
+    :global(.hero-control) {
+      right: 24px;
+      bottom: 24px !important;
+    }
+  }
+
+  /* Phones on their side: too short to stack, so use the desktop composition. */
+  @media (max-width: 63.99rem) and (orientation: landscape) and (max-height: 540px) {
+    .hero {
+      --top0: max(14svh, 100px);
+      --h0: calc(100svh - var(--top0) - 6svh);
+      --w0: calc(var(--h0) * 0.8);
+      --side: calc(50% - var(--w0) / 2 - 3vw);
+    }
+    .hero-pin {
+      min-height: 0;
+    }
+    .hero-copy {
+      top: auto;
+      bottom: 8svh;
+      gap: 8px;
+    }
+    .hero-title {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: clamp(2.2rem, 11svh, 3.6rem);
+    }
+    .hero-left,
+    .hero-right {
+      width: var(--side);
+    }
+    .hero-lede {
+      align-self: flex-end;
+      width: var(--side);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    /* Only the link, on the left under "Drawn,". */
+    .hero-caption {
+      left: var(--edge);
+      right: auto;
+      bottom: 8svh;
+      max-width: calc(var(--side) - 1rem);
+    }
+    .hero-caption .label {
+      display: none;
+    }
+    .hero-scrim {
+      opacity: var(--open);
+    }
+  }
+
+  /* The opening. Only where scroll timelines exist and motion is welcome.
+     Longhands on purpose: see the note on .reveal in global.css. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero {
+        height: 230svh;
+        view-timeline: --hero block;
+        view-timeline-inset: 0;
+      }
+      .hero-pin {
+        position: sticky;
+        top: 0;
+        animation-name: hero-open;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --hero;
+        animation-range: contain 0% contain 76%;
+      }
+    }
+  }
+  @keyframes hero-open {
+    to {
+      --open: 1;
+    }
+  }
+</style>

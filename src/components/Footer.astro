@@ -1,0 +1,101 @@
+---
+/*
+ * Footer as a drawing title block: every page is a sheet in one set, and this
+ * is where the set says who drew it, where, and which sheet you are on.
+ */
+import Wordmark from './Wordmark.astro';
+import { nav, site, whatsappUrl } from '../data/site';
+
+interface Props {
+  sheet: { no: string; name: string };
+}
+const { sheet } = Astro.props;
+const year = new Date().getFullYear();
+const [emailUser, emailDomain] = site.email.split('@');
+
+const cells = [
+  { k: 'Studio', v: site.shortName },
+  { k: 'Practice', v: 'Interior design and execution' },
+  { k: 'Led by', v: site.founder.name },
+  { k: 'Based in', v: `${site.city}, ${site.region}` },
+];
+---
+
+<footer class="on-dark bg-ink text-plaster">
+  <div class="wrap pt-16 pb-10 md:pt-24">
+    <div class="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+      <div>
+        <a href="/" class="text-[34px] md:text-[48px]"><Wordmark tone="ink" /></a>
+        <p class="mt-3 max-w-sm text-[15px] leading-relaxed text-plaster/70">
+          Interior design and execution studio in {site.city}.
+        </p>
+      </div>
+      <nav aria-label="Footer" class="flex flex-wrap gap-x-6 gap-y-3 md:justify-end lg:gap-x-8">
+        {
+          [...nav, { href: '/contact/', label: 'Contact' }].map(({ href, label }) => (
+            <a href={href} class="link label-lg py-1">
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+
+    <dl class="title-block mt-14 grid grid-cols-2 border border-ink-soft md:grid-cols-4">
+      {
+        cells.map(({ k, v }) => (
+          <div class="border-ink-soft p-4 md:p-5">
+            <dt class="caps text-sage">{k}</dt>
+            <dd class="mt-1.5 text-[14px] leading-snug">{v}</dd>
+          </div>
+        ))
+      }
+      <div class="border-ink-soft p-4 md:p-5">
+        <dt class="caps text-sage">Call</dt>
+        <dd class="mt-1.5 text-[14px]"><a class="link" href={`tel:${site.phone.e164}`}>{site.phone.display}</a></dd>
+      </div>
+      <div class="border-ink-soft p-4 md:p-5">
+        <dt class="caps text-sage">Write</dt>
+        <dd class="mt-1.5 text-[14px] [overflow-wrap:anywhere]"><a class="link" href={`mailto:${site.email}`}>{emailUser}@<wbr />{emailDomain}</a></dd>
+      </div>
+      <div class="border-ink-soft p-4 md:p-5">
+        <dt class="caps text-sage">Elsewhere</dt>
+        <dd class="mt-1.5 flex gap-4 text-[14px]">
+          <a class="link" href={whatsappUrl()} rel="noopener" target="_blank">WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
+          <a class="link" href={site.instagram.url} rel="noopener" target="_blank">Instagram<span class="sr-only"> (opens in a new tab)</span></a>
+        </dd>
+      </div>
+      <div class="border-ink-soft p-4 md:p-5">
+        <dt class="caps text-sage">Sheet</dt>
+        <dd class="mt-1.5 text-[14px]"><span class="num text-brass-light">{sheet.no}</span> {sheet.name}</dd>
+      </div>
+    </dl>
+
+    <p class="mt-6 text-[12px] tracking-[0.04em] text-sage">© {year} {site.name}</p>
+  </div>
+</footer>
+
+<style>
+  /* Hairline grid between cells, like the boxes of a title block. */
+  .title-block > div {
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+  }
+  .title-block > div:nth-child(2n) {
+    border-right-width: 0;
+  }
+  .title-block > div:nth-last-child(-n + 2) {
+    border-bottom-width: 0;
+  }
+  @media (min-width: 48rem) {
+    .title-block > div:nth-child(2n) {
+      border-right-width: 1px;
+    }
+    .title-block > div:nth-child(4n) {
+      border-right-width: 0;
+    }
+    .title-block > div:nth-last-child(-n + 4) {
+      border-bottom-width: 0;
+    }
+  }
+</style>

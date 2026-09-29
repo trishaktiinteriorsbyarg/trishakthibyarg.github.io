@@ -1,21 +1,105 @@
 ---
-import About from '../components/home/About.astro';
-import Cta from '../components/home/Cta.astro';
-import Expertise from '../components/home/Expertise.astro';
-import Hero from '../components/home/Hero.astro';
-import Services from '../components/home/Services.astro';
-import Testimonials from '../components/home/Testimonials.astro';
-import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HeroArch from '../components/home/HeroArch.astro';
+import ProjectChapter from '../components/home/ProjectChapter.astro';
+import ProcessStrip from '../components/home/ProcessStrip.astro';
+import MaterialLibrary from '../components/home/MaterialLibrary.astro';
+import FounderBand from '../components/home/FounderBand.astro';
+import Arcade from '../components/home/Arcade.astro';
+import ContactBand from '../components/ContactBand.astro';
+import SheetLabel from '../components/SheetLabel.astro';
+import { getFeaturedProjects, getProjects, projectHref } from '../lib/projects';
+import { site } from '../data/site';
+import heroPoster from '../assets/media/hero-poster.jpg';
+
+const featured = await getFeaturedProjects(2);
+const all = await getProjects();
+// The hero film is from this home; its link appears only while the project is visible.
+const heroProject = all.find((p) => p.id === 'ivory-residence');
+const testimonials = await getCollection('testimonials');
+
+// Drawing "general notes": the studio's working rules, stated plainly.
+const notes = [
+  { title: 'One point of contact', body: 'You deal with the studio for the drawings and for the work on site.' },
+  { title: 'Light in the joinery', body: 'Glass niches lit from inside, lit plinths and glass uppers, wired in with the carpentry.' },
+  { title: 'Craft work', body: 'Art-panel shutters, a carved pooja temple, jaali screens and a stencilled ceiling.' },
+];
 ---
 
-<Layout
-  description="Trishakthi by ARG - Interior Design by Abhinav Reddy Gotham"
-  title="Trishakthi by ARG"
->
-  <Hero />
-  <Services />
-  <Expertise />
-  <About />
-  <Testimonials />
-  <Cta />
-</Layout>
+<Base title={site.tagline} description={site.description} image={heroPoster} sheet={{ no: '00', name: 'Home' }} headerTone="dark">
+  <HeroArch project={heroProject && { href: projectHref(heroProject), title: heroProject.data.title }} />
+
+  <section class="wrap py-24 md:py-36" aria-labelledby="statement-title">
+    <div class="grid gap-14 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-7">
+        <SheetLabel no="00" name={`The studio, ${site.city}`} class="mb-8 md:mb-10" />
+        <h2 id="statement-title" class="display-m max-w-[24ch]">
+          We design homes and run the build, down to the brass plaques on the pooja doors.
+        </h2>
+      </div>
+      <div class="lg:col-span-4 lg:col-start-9 lg:pt-24">
+        <h3 class="caps mb-5 text-muted">General notes</h3>
+        <ol class="border-t border-hairline">
+          {
+            notes.map((n, i) => (
+              <li class="reveal grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-b border-hairline py-5">
+                <span class="label num pt-0.5 text-clay">{i + 1}.</span>
+                <div>
+                  <h4 class="font-sans text-[16px] font-medium tracking-normal">{n.title}</h4>
+                  <p class="mt-1.5 text-[14px] leading-relaxed text-muted">{n.body}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  {featured.map((p, i) => <ProjectChapter project={p} index={all.findIndex((a) => a.id === p.id)} flip={i % 2 === 1} film={i === 0} />)}
+
+  {
+    featured.length === 0 && (
+      <section class="wrap border-t border-hairline py-20">
+        <SheetLabel no="01" name="Selected work" class="mb-8" />
+        <p class="lede max-w-[32ch]">
+          Case studies are being written up now. Until they are, the latest work is on{' '}
+          <a class="link-static" href={site.instagram.url} rel="noopener" target="_blank">
+            Instagram<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          .
+        </p>
+      </section>
+    )
+  }
+
+  <ProcessStrip />
+  <MaterialLibrary />
+  <FounderBand />
+  <Arcade />
+
+  {
+    testimonials.length > 0 && (
+      <section class="wrap border-t border-hairline py-20 md:py-28" aria-labelledby="words-title">
+        <SheetLabel name="From clients" class="mb-8 md:mb-10" />
+        <h2 id="words-title" class="sr-only">
+          From clients
+        </h2>
+        <div class="grid gap-12 md:grid-cols-2">
+          {testimonials.map((t) => (
+            <figure class="border-t border-brass pt-6">
+              <blockquote class="display-s">“{t.data.quote}”</blockquote>
+              <figcaption class="mt-4 text-[14px]">
+                <span class="font-medium">{t.data.name}</span>
+                <span class="ml-2 text-muted">{t.data.context}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <ContactBand />
+</Base>

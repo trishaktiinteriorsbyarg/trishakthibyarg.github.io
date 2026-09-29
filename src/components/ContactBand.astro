@@ -1,0 +1,28 @@
+---
+import WhatsAppIcon from './icons/WhatsAppIcon.astro';
+import Mandala from './Mandala.astro';
+import { site, whatsappUrl } from '../data/site';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Tell us about your space.' } = Astro.props;
+---
+
+<section class="on-dark relative overflow-hidden bg-ink-deep" aria-labelledby="contact-band-title">
+  <Mandala class="pointer-events-none absolute top-1/2 -right-40 size-[520px] -translate-y-1/2 text-brass/20 md:-right-24 md:size-[720px]" />
+  <div class="wrap relative grid gap-10 py-20 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:py-28">
+    <div>
+      <p class="label mb-6 text-brass-light">Start a project</p>
+      <h2 id="contact-band-title" class="display-l max-w-[12ch]">{title}</h2>
+      <p class="body-copy mt-6 max-w-md">A plan, a photo of the site, or just the address. We reply on WhatsApp or call you back.</p>
+    </div>
+    <div class="flex flex-col gap-3 sm:flex-row md:flex-col md:items-stretch">
+      <a href={whatsappUrl()} rel="noopener" target="_blank" class="btn btn-clay">
+        <WhatsAppIcon size={17} /> WhatsApp<span class="sr-only"> (opens in a new tab)</span>
+      </a>
+      <a href={`tel:${site.phone.e164}`} class="btn btn-line-light num">{site.phone.display}</a>
+      <a href="/contact/" class="btn btn-line-light">Write to us</a>
+    </div>
+  </div>
+</section>

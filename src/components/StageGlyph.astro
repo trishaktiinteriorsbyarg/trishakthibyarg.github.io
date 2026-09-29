@@ -1,0 +1,26 @@
+---
+/*
+ * Hairline glyphs for the five stages, drawn like marks on a drawing sheet:
+ * 0 site visit (plan with door swing and a dimension line), 1 design (arched
+ * niche elevation), 2 material sign-off (a board in section, hatched, with a
+ * leader to its grade tag), 3 execution (cabinet elevation with a dimension
+ * string), 4 handover (kalash with mango leaves and coconut).
+ */
+interface Props {
+  stage: 0 | 1 | 2 | 3 | 4;
+  class?: string;
+}
+const { stage, class: className } = Astro.props;
+
+const glyphs: string[] = [
+  'M10 12H54M10 9V15M54 9V15M26 56H54V22H10V40M10 40V56M10 40A16 16 0 0 1 26 56M34 22V30M44 56V48',
+  'M12 57H52M16 57V30C16 19 25 12.5 32 10 39 12.5 48 19 48 30V57M22 57V32C22 25 27 20 32 18 37 20 42 25 42 32V57M22 41H42M22 49H42M32 6V10',
+  'M8 28H40V42H8ZM8 46H40M12 42 22 28M18 42 28 28M24 42 34 28M30 42 40 28M36 42 40 36.4M40 32 48 20M46 12H58V20H46ZM49 16H55',
+  'M12 12H40V54H12ZM26 12V46M12 46H40M22 26V32M30 26V32M50 12V54M47 12H53M47 54H53M50 30H56',
+  'M24 30H40M26 30C15 34 15 54 32 54 49 54 49 34 38 30M20 42H44M27 54 25 58H39L37 54M32 30C28 24 21 22 15 24 20 19 28 20 32 30M32 30C36 24 43 22 49 24 44 19 36 20 32 30M32 10C28 10 26 13 27 17 28 21 36 21 37 17 38 13 36 10 32 10Z',
+];
+---
+
+<svg class:list={['stage-glyph', className]} viewBox="0 0 64 64" aria-hidden="true">
+  <path d={glyphs[stage]} fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+</svg>

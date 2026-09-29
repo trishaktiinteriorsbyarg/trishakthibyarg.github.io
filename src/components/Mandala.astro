@@ -1,0 +1,124 @@
+---
+/*
+ * Line mandala after the stencilled ceiling in the heritage residence. Built at
+ * compile time from polar geometry: lotus petal rings, a cusped (jharokha) band
+ * and tick marks. Each ring is one path with pathLength=1, so CSS can draw it
+ * in stroke by stroke. No runtime JS.
+ *
+ *   draw="scroll"    rings draw as the element crosses the viewport
+ *   draw="timeline"  rings draw across a named view timeline (a long section
+ *                    the mandala sits beside, e.g. the process stages)
+ *   draw="none"      static
+ *   omit             index of a ring drawn only as a faint construction line (404)
+ */
+interface Props {
+  class?: string;
+  draw?: 'scroll' | 'timeline' | 'none';
+  /** With draw="timeline": a named view timeline (e.g. --stages) declared on an ancestor's subtree. */
+  timeline?: string;
+  omit?: number;
+  label?: string;
+}
+const { class: className, draw = 'none', timeline, omit, label } = Astro.props;
+
+const f = (n: number) => +n.toFixed(2);
+const P = (r: number, a: number) => `${f(r * Math.cos(a))} ${f(r * Math.sin(a))}`;
+const TAU = Math.PI * 2;
+const at = (i: number, n: number, offset = 0) => (i / n) * TAU - Math.PI / 2 + offset;
+
+const petals = (n: number, r1: number, r2: number, width: number, offset = 0) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = at(i, n, offset);
+    const rm = r1 + (r2 - r1) * 0.45;
+    const d = width / rm;
+    return `M${P(r1, a)}C${P(rm, a - d)} ${P(r2 - (r2 - r1) * 0.18, a - d * 0.35)} ${P(r2, a)}C${P(r2 - (r2 - r1) * 0.18, a + d * 0.35)} ${P(rm, a + d)} ${P(r1, a)}Z`;
+  }).join('');
+
+const veins = (n: number, r1: number, r2: number, offset = 0) =>
+  Array.from({ length: n }, (_, i) => `M${P(r1, at(i, n, offset))}L${P(r2, at(i, n, offset))}`).join('');
+
+const circle = (r: number) => `M${r} 0A${r} ${r} 0 1 1 ${-r} 0A${r} ${r} 0 1 1 ${r} 0Z`;
+
+const cusps = (n: number, rIn: number, rOut: number) => {
+  let d = `M${P(rIn, at(0, n))}`;
+  for (let i = 0; i < n; i++) d += `Q${P(rOut, at(i + 0.5, n))} ${P(rIn, at(i + 1, n))}`;
+  return d;
+};
+
+const ticks = (n: number, r1: number, r2: number) =>
+  Array.from({ length: n }, (_, i) => `M${P(r1, at(i, n))}L${P(r2, at(i, n))}`).join('');
+
+const dots = (n: number, r: number, size: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const [x, y] = P(r, at(i, n)).split(' ').map(Number);
+    return `M${f(x + size)} ${y}A${size} ${size} 0 1 1 ${f(x - size)} ${y}A${size} ${size} 0 1 1 ${f(x + size)} ${y}Z`;
+  }).join('');
+
+const rings = [
+  circle(7) + dots(8, 16, 1.4),
+  petals(8, 22, 52, 9),
+  circle(58),
+  petals(16, 62, 104, 8, Math.PI / 16) + veins(16, 70, 94, Math.PI / 16),
+  dots(48, 112, 1.1),
+  petals(16, 118, 168, 13) + petals(16, 124, 150, 6, Math.PI / 16),
+  circle(174) + circle(178),
+  cusps(32, 178, 194),
+  ticks(96, 200, 206) + circle(210),
+];
+---
+
+<svg
+  class:list={['mandala', draw === 'scroll' && 'mandala-draw', draw === 'timeline' && 'mandala-timeline', className]}
+  style={timeline ? `--mandala-timeline:${timeline}` : undefined}
+  viewBox="-214 -214 428 428"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  {
+    rings.map((d, i) =>
+      i === omit ? (
+        <path d={d} fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5" opacity="0.3" vector-effect="non-scaling-stroke" />
+      ) : (
+        <path d={d} pathLength="1" style={`--i:${i}`} fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
+      ),
+    )
+  }
+</svg>
+
+<style>
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Longhands: see the note on .reveal in global.css. */
+      .mandala-draw path[pathLength] {
+        stroke-dasharray: 1;
+        animation-name: mandala-ring;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        /* Rings draw from the centre outwards, each one a slice of the range. */
+        animation-range: entry calc(20% + var(--i) * 6%) cover calc(38% + var(--i) * 6%);
+      }
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .mandala-timeline path[pathLength] {
+        stroke-dasharray: 1;
+        animation-name: mandala-ring;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: var(--mandala-timeline);
+        animation-range: cover calc(4% + var(--i) * 8.5%) cover calc(14% + var(--i) * 8.5%);
+      }
+    }
+  }
+  @keyframes mandala-ring {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

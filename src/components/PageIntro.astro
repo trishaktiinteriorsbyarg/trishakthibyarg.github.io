@@ -1,0 +1,29 @@
+---
+/*
+ * Head of every inner page: sheet label, display title, lede. The `aside` slot
+ * sits in the right column on desktop (an index, a glyph, a mandala).
+ */
+import SheetLabel from './SheetLabel.astro';
+
+interface Props {
+  sheet: { no: string; name: string };
+  title: string;
+  lede?: string;
+}
+const { sheet, title, lede } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<section class="wrap pt-10 pb-14 md:pt-16 md:pb-24">
+  <div class:list={['grid gap-10', hasAside && 'lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end lg:gap-16']}>
+    <div>
+      <SheetLabel no={sheet.no} name={sheet.name} class="mb-8 md:mb-12" />
+      <h1 class="display-l max-w-[14ch]">
+        <slot name="title">{title}</slot>
+      </h1>
+      {lede && <p class="lede mt-7 max-w-[34ch] text-body md:mt-9">{lede}</p>}
+      <slot />
+    </div>
+    {hasAside && <div class="lg:pb-2"><slot name="aside" /></div>}
+  </div>
+</section>

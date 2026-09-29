@@ -1,0 +1,180 @@
+---
+/*
+ * A drafted elevation of a pooja door: architrave with a pointed arch, a
+ * kalash in the tympanum, two leaves cut in a lotus-and-triangle jaali with
+ * bells in the square openings (after the lotus jaali door in the studio's
+ * work), a threshold on hatched ground, dimension lines and a title. Built at
+ * compile time; each stroke group has pathLength=1 so CSS draws it on scroll,
+ * the same way the mandala draws. Dimensions carry no figures on purpose: it
+ * is a drawing of the kind, not of a particular door.
+ */
+interface Props {
+  class?: string;
+  draw?: boolean;
+  label?: string;
+}
+const { class: className, draw = true, label } = Astro.props;
+
+const f = (n: number) => +n.toFixed(2);
+
+// Architrave: outer and inner line of the arch-headed frame.
+const arch = (l: number, r: number, spring: number, apex: number) => {
+  const c = (l + r) / 2;
+  return `M${l} 452V${spring}Q${l} ${f(spring - (spring - apex) * 0.95)} ${c} ${apex}Q${r} ${f(spring - (spring - apex) * 0.95)} ${r} ${spring}V452`;
+};
+const frame = arch(92, 308, 150, 56) + arch(106, 294, 154, 72);
+
+// Transom under the arch, and the kalash in the tympanum.
+const transom = 'M106 170H294M106 176H294';
+const kalash =
+  'M186 150C178 150 176 140 180 132C184 126 190 124 200 124C210 124 216 126 220 132C224 140 222 150 214 150Z' +
+  'M188 124C190 118 196 116 200 116C204 116 210 118 212 124' +
+  'M200 116C196 110 196 104 200 98C204 104 204 110 200 116' +
+  'M192 116C188 112 186 108 188 104M208 116C212 112 214 108 212 104' +
+  'M182 156H218';
+
+// Leaves.
+const leafL = { l: 112, r: 198 };
+const leafR = { l: 202, r: 288 };
+const top = 184;
+const bottom = 432;
+const leaves = [leafL, leafR].map(({ l, r }) => `M${l} ${top}H${r}V${bottom}H${l}Z M${l + 7} ${top + 7}H${r - 7}V${bottom - 7}H${l + 7}Z`).join('');
+const handles = 'M192 292V316M208 292V316';
+
+// Jaali: 2 columns x 7 rows per leaf. Pattern after the photographed door:
+// lotus, triangle and square openings with a bell.
+const lotus = (cx: number, cy: number, s: number) =>
+  `M${cx} ${f(cy + s * 0.55)}C${f(cx - s * 0.34)} ${cy} ${f(cx - s * 0.2)} ${f(cy - s * 0.6)} ${cx} ${f(cy - s * 0.92)}C${f(cx + s * 0.2)} ${f(cy - s * 0.6)} ${f(cx + s * 0.34)} ${cy} ${cx} ${f(cy + s * 0.55)}Z` +
+  `M${cx} ${f(cy + s * 0.55)}C${f(cx - s * 0.85)} ${f(cy + s * 0.32)} ${f(cx - s * 0.98)} ${f(cy - s * 0.28)} ${f(cx - s * 0.78)} ${f(cy - s * 0.58)}C${f(cx - s * 0.52)} ${f(cy - s * 0.12)} ${f(cx - s * 0.26)} ${f(cy + s * 0.26)} ${cx} ${f(cy + s * 0.55)}` +
+  `M${cx} ${f(cy + s * 0.55)}C${f(cx + s * 0.85)} ${f(cy + s * 0.32)} ${f(cx + s * 0.98)} ${f(cy - s * 0.28)} ${f(cx + s * 0.78)} ${f(cy - s * 0.58)}C${f(cx + s * 0.52)} ${f(cy - s * 0.12)} ${f(cx + s * 0.26)} ${f(cy + s * 0.26)} ${cx} ${f(cy + s * 0.55)}` +
+  `M${f(cx - s * 0.7)} ${f(cy + s * 0.8)}H${f(cx + s * 0.7)}`;
+const triangle = (x0: number, y0: number, w: number, h: number, flip: boolean) =>
+  flip ? `M${x0 + w} ${y0}V${y0 + h}H${x0}Z` : `M${x0} ${y0}V${y0 + h}H${x0 + w}Z`;
+const bellCell = (x0: number, y0: number, w: number, h: number) => {
+  const cx = x0 + w / 2;
+  const by = y0 + h * 0.46;
+  return (
+    `M${x0} ${y0}H${x0 + w}V${y0 + h}H${x0}Z` +
+    `M${cx} ${y0}V${f(by - 5)}` +
+    `M${f(cx - 4.5)} ${f(by + 5)}Q${f(cx - 4.5)} ${f(by - 5)} ${cx} ${f(by - 5)}Q${f(cx + 4.5)} ${f(by - 5)} ${f(cx + 4.5)} ${f(by + 5)}Z` +
+    `M${f(cx + 1.2)} ${f(by + 7)}A1.2 1.2 0 1 1 ${f(cx - 1.2)} ${f(by + 7)}A1.2 1.2 0 1 1 ${f(cx + 1.2)} ${f(by + 7)}Z`
+  );
+};
+
+const rows = 7;
+const pattern = ['LB', 'TL', 'LT', 'BL', 'LB', 'TL', 'LT'];
+let jaali = '';
+for (const [li, leaf] of [leafL, leafR].entries()) {
+  const x0 = leaf.l + 13;
+  const innerW = leaf.r - leaf.l - 26;
+  const cw = (innerW - 8) / 2;
+  const innerTop = top + 15;
+  const ch = (bottom - top - 30 - (rows - 1) * 6) / rows;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < 2; c++) {
+      // Mirror the pattern on the right leaf, as on the photographed door.
+      const kind = pattern[r][li === 0 ? c : 1 - c];
+      const cx0 = x0 + c * (cw + 8);
+      const cy0 = innerTop + r * (ch + 6);
+      if (kind === 'L') jaali += lotus(f(cx0 + cw / 2), f(cy0 + ch / 2 + 1), Math.min(cw, ch) * 0.5);
+      else if (kind === 'T') jaali += triangle(f(cx0 + 3), f(cy0 + 3), f(cw - 6), f(ch - 6), (r + c + li) % 2 === 1);
+      else jaali += bellCell(f(cx0 + 4), f(cy0 + 2), f(cw - 8), f(ch - 4));
+    }
+  }
+}
+
+// Threshold on hatched ground (the section convention for cut earth).
+const threshold = 'M98 432H302V452H98Z';
+const ground = 'M24 452H376';
+const hatch = Array.from({ length: 36 }, (_, i) => `M${24 + i * 10} 462L${34 + i * 10} 452`).join('');
+
+// Dimension lines: extension lines, the dimension line, 45-degree ticks.
+const tick = (x: number, y: number) => `M${x - 4} ${y + 4}L${x + 4} ${y - 4}`;
+const dims =
+  'M92 458V486M308 458V486M88 480H312' +
+  tick(92, 480) +
+  tick(308, 480) +
+  'M86 56H48M86 452H48M54 52V456' +
+  tick(54, 56) +
+  tick(54, 452);
+
+// Leader to a note on the jaali.
+const leader = 'M270 236L322 202H396';
+
+const groups = [
+  { d: ground + hatch, i: 0, faint: true },
+  { d: frame, i: 1 },
+  { d: transom + kalash, i: 2 },
+  { d: leaves + handles + threshold, i: 3 },
+  { d: jaali, i: 4 },
+  { d: dims + leader, i: 5, faint: true },
+];
+---
+
+<svg
+  class:list={['door', draw && 'door-draw', className]}
+  viewBox="0 0 400 500"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  {
+    groups.map((g) => (
+      <path
+        d={g.d}
+        pathLength="1"
+        style={`--i:${g.i}`}
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1"
+        stroke-linejoin="round"
+        opacity={g.faint ? 0.55 : undefined}
+        vector-effect="non-scaling-stroke"
+      />
+    ))
+  }
+  <g class="door-notes" fill="currentColor" font-size="9" letter-spacing="1.4">
+    <text x="396" y="197" text-anchor="end" font-size="8">LOTUS JAALI</text>
+    <text x="200" y="498" text-anchor="middle">POOJA DOOR, ELEVATION</text>
+  </g>
+</svg>
+
+<style>
+  .door text {
+    font-family: var(--font-sans);
+    opacity: 0.7;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Longhands: see the note on .reveal in global.css. */
+      .door-draw path[pathLength] {
+        stroke-dasharray: 1;
+        animation-name: door-stroke;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry calc(10% + var(--i) * 7%) cover calc(30% + var(--i) * 7%);
+      }
+      .door-draw .door-notes {
+        animation-name: door-notes;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: cover 40% cover 55%;
+      }
+    }
+  }
+  @keyframes door-stroke {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes door-notes {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

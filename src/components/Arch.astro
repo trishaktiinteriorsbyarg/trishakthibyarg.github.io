@@ -1,0 +1,40 @@
+---
+/*
+ * Jharokha frame. Holds moving images only (the site's rule: arches for film,
+ * rectangles for stills). The cap curve matches the `.arch` mask in global.css;
+ * the optional inset hairline repeats it 10px inside, like a moulding.
+ */
+interface Props {
+  ratio?: `${number}/${number}`;
+  line?: boolean;
+  tone?: 'brass' | 'cream';
+  class?: string;
+  maskClass?: string;
+}
+
+const { ratio = '4/5', line = true, tone = 'brass', class: className, maskClass } = Astro.props;
+const [rw, rh] = ratio.split('/').map(Number);
+const H = +((100 * rh) / rw).toFixed(2);
+const d = `M0 ${H}V29C0 13.5 20 5.2 38.5 2.4 44.8 1.5 48.4.9 50 0c1.6.9 5.2 1.5 11.5 2.4C80 5.2 100 13.5 100 29V${H}`;
+---
+
+<div class:list={['arch-box relative', className]} style={`aspect-ratio:${ratio}`}>
+  <div class:list={['arch absolute inset-0 overflow-hidden bg-ink-panel', maskClass]}>
+    <slot />
+  </div>
+  {
+    line && (
+      <svg
+        class:list={[
+          'pointer-events-none absolute inset-2.5 h-[calc(100%-20px)] w-[calc(100%-20px)] md:inset-3 md:h-[calc(100%-24px)] md:w-[calc(100%-24px)]',
+          tone === 'brass' ? 'text-brass-light/70' : 'text-cream/60',
+        ]}
+        viewBox={`0 0 100 ${H}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d={d} fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
+      </svg>
+    )
+  }
+</div>

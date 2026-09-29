@@ -1,0 +1,45 @@
+---
+/*
+ * An arcade of arches: short loops of rooms from the studio's reels, linking
+ * to Instagram. Swipes sideways on phones, one row from md.
+ */
+import Arch from '../Arch.astro';
+import Film from '../Film.astro';
+import SheetLabel from '../SheetLabel.astro';
+import { arcade } from '../../data/films';
+import { site } from '../../data/site';
+---
+
+<section class="border-t border-hairline" aria-labelledby="arcade-title">
+  <div class="wrap pt-20 md:pt-28">
+    <div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+      <div>
+        <SheetLabel name="On film" class="mb-8 md:mb-10" />
+        <h2 id="arcade-title" class="display-m max-w-[18ch]">Short films from finished homes.</h2>
+      </div>
+      <a href={site.instagram.url} rel="noopener" target="_blank" class="link label-lg justify-self-start">
+        @{site.instagram.handle}<span class="sr-only"> on Instagram (opens in a new tab)</span> <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+  <ul
+    class="snap-row mt-12 gap-4 px-(--edge) pb-20 md:mt-16 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:pb-28"
+    aria-label="Short films, scrolls sideways on phones"
+  >
+    {
+      arcade.map((f) => (
+        <li class="w-[70vw] scroll-ml-(--edge) sm:w-[300px] md:w-auto">
+          <Arch ratio="4/5" class="reveal">
+            <Film name={f.name} poster={f.poster} label={f.label} sizes="(min-width: 768px) 30vw, 70vw" />
+          </Arch>
+          <a href={f.href} rel="noopener" target="_blank" class="group mt-4 flex items-baseline justify-between gap-3 border-t border-hairline pt-3 text-[14px]">
+            <span>{f.caption}</span>
+            <span class="label whitespace-nowrap text-muted group-hover:text-clay">
+              On Instagram<span class="sr-only"> (opens in a new tab)</span> <span class="arrow" aria-hidden="true">→</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

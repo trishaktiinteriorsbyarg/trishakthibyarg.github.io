@@ -1,0 +1,402 @@
+@import '@fontsource-variable/cormorant-garamond/wght.css';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+@import '@fontsource-variable/jost/wght.css';
+@import 'tailwindcss';
+
+/*
+ * Palette taken from the work itself: peacock ink, carved walnut, brass beading,
+ * lime plaster, terracotta. Clay is terracotta darkened for text and buttons so
+ * cream on it clears AA (5.45:1; 7.0:1 on clay-deep hover).
+ */
+@theme {
+  --color-ink: #0d3a35;
+  --color-ink-deep: #0a2e2a;
+  --color-ink-soft: #1c4b45;
+  --color-ink-panel: #12463f;
+  --color-walnut: #2a1a12;
+  --color-walnut-soft: #3b271c;
+  --color-plaster: #ede6db;
+  --color-plaster-deep: #e3dacd;
+  --color-cream: #fbf7f1;
+  --color-terracotta: #b4633c;
+  --color-clay: #9e4f2c;
+  --color-clay-deep: #86421f;
+  --color-brass: #a8792c;
+  --color-brass-light: #c9a45c;
+  --color-rosewood: #2a1e19;
+  --color-body: #5c4b41;
+  --color-muted: #6e6155;
+  --color-hairline: #d3c7b6;
+  --color-hairline-strong: #c4b7a6;
+  --color-sage: #9fb5ad;
+
+  --font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Jost Variable', 'Jost', system-ui, sans-serif;
+
+  --breakpoint-xs: 26rem;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Registered so scroll-driven keyframes can interpolate it (hero arch opening). */
+@property --open {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Page-to-page cross-fade in browsers that support cross-document view transitions. */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-group(*) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* One gutter for every edge: .wrap pads by it, full-bleed pieces (hero, snap
+   rows) align to --edge, which also centres content past the 1440 frame. */
+:root {
+  --gutter: 20px;
+  --edge: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)));
+}
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 40px;
+  }
+}
+@media (min-width: 80rem) {
+  :root {
+    --gutter: 64px;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    color-scheme: light;
+    scroll-padding-top: 5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    /* Lime-plaster grain: a tiled turbulence tile at very low contrast. Sits
+       behind content only, so photographs are never overlaid. */
+    background-color: var(--color-plaster);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .17 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    color: var(--color-rosewood);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'kern', 'liga';
+    /* Guard: a stray element can never widen the layout viewport on phones. */
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 350;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  em {
+    font-style: italic;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus, var(--color-clay));
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-clay);
+    color: var(--color-cream);
+  }
+  img,
+  video {
+    display: block;
+  }
+}
+
+@layer components {
+  /* Page frame: 20 / 40 / 64 px gutters, 1440 max. */
+  .wrap {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1440px;
+    padding-inline: var(--gutter);
+  }
+
+  /* Dark grounds swap the focus ring and selection to brass. */
+  .on-dark {
+    --focus: var(--color-brass-light);
+    color: var(--color-plaster);
+  }
+
+  /* Type */
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(3.4rem, 1.4rem + 8vw, 9rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  .display-l {
+    font-family: var(--font-display);
+    font-weight: 420;
+    font-size: clamp(2.5rem, 1.55rem + 3.6vw, 5rem);
+    line-height: 0.98;
+    letter-spacing: -0.022em;
+  }
+  .display-m {
+    font-family: var(--font-display);
+    font-weight: 440;
+    font-size: clamp(1.85rem, 1.35rem + 1.9vw, 3.1rem);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+  }
+  .display-s {
+    font-family: var(--font-display);
+    font-weight: 480;
+    font-size: clamp(1.5rem, 1.3rem + 0.7vw, 1.9rem);
+    line-height: 1.12;
+    letter-spacing: -0.008em;
+  }
+  .lede {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.4rem, 1.12rem + 1.05vw, 2.05rem);
+    line-height: 1.3;
+    letter-spacing: -0.006em;
+  }
+  /* Small sans in sentence case. Uppercase tracking is kept for the one place
+     drafting convention earns it: the title block (.caps). */
+  .label {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.005em;
+  }
+  .label-lg {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .caps {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .body-copy {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--color-body);
+  }
+  @media (min-width: 48rem) {
+    .body-copy {
+      font-size: 17px;
+    }
+  }
+  .on-dark .body-copy {
+    color: color-mix(in oklab, var(--color-plaster) 78%, transparent);
+  }
+  /* Set here, not with a utility, so .on-dark can override it (utilities
+     sit in a later layer and would always win). */
+  figcaption {
+    color: var(--color-muted);
+  }
+  .on-dark figcaption {
+    color: color-mix(in oklab, var(--color-plaster) 70%, transparent);
+  }
+
+  /* Buttons: flat, tracked caps, 48px+ targets. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 52px;
+    padding-inline: 26px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+    line-height: 1;
+    transition:
+      background-color 200ms var(--ease-out),
+      color 200ms var(--ease-out),
+      border-color 200ms var(--ease-out);
+  }
+  .btn-clay {
+    background: var(--color-clay);
+    color: var(--color-cream);
+  }
+  .btn-clay:hover {
+    background: var(--color-clay-deep);
+  }
+  .btn-line {
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-rosewood);
+  }
+  .btn-line:hover {
+    border-color: var(--color-rosewood);
+  }
+  .btn-line-light {
+    border: 1px solid color-mix(in oklab, var(--color-plaster) 35%, transparent);
+    color: var(--color-plaster);
+  }
+  .btn-line-light:hover {
+    border-color: var(--color-brass-light);
+    color: var(--color-brass-light);
+  }
+
+  /* Underline that draws in from the left. */
+  .link {
+    background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 420ms var(--ease-out);
+  }
+  .link:hover,
+  .link:focus-visible,
+  .link[aria-current='page'] {
+    background-size: 100% 1px;
+  }
+  .link-static {
+    background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+    padding-bottom: 2px;
+  }
+
+  /* Arrow used after text links. Moves on hover of the parent link. */
+  .arrow {
+    display: inline-block;
+    transition: translate 320ms var(--ease-out);
+  }
+  a:hover .arrow,
+  a:focus-visible .arrow {
+    translate: 4px 0;
+  }
+
+  /*
+   * Jharokha arch. The arch cap is an SVG mask stretched to the frame width;
+   * its height is 50% of the frame width (cqi), so the curve keeps the same
+   * proportion at any size. Needs a `.arch-box` ancestor (container).
+   */
+  .arch-box {
+    container-type: inline-size;
+  }
+  .arch {
+    --arch-h: calc(52cqi * (1 - var(--open)));
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 52' preserveAspectRatio='none'%3E%3Cpath d='M0 52V29C0 13.5 20 5.2 38.5 2.4 44.8 1.5 48.4.9 50 0c1.6.9 5.2 1.5 11.5 2.4C80 5.2 100 13.5 100 29v23Z'/%3E%3C/svg%3E")
+        top / 100% var(--arch-h) no-repeat,
+      linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--arch-h) + 1px) no-repeat;
+  }
+
+  /* Markdown briefs. */
+  .prose-brief > p:first-child {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 1.15rem + 0.9vw, 1.9rem);
+    line-height: 1.35;
+    color: var(--color-rosewood);
+  }
+  .prose-brief > p + p {
+    margin-top: 1.1em;
+    font-size: 17px;
+    line-height: 1.75;
+    color: var(--color-body);
+  }
+
+  /* Horizontal scroll rows with snap; scrollbar hidden, keyboard still scrolls. */
+  /* position: relative makes the row the containing block for absolutely
+     positioned descendants (sr-only labels), so its overflow clips them
+     instead of widening the page. */
+  .snap-row {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .snap-row {
+      scroll-behavior: smooth;
+    }
+  }
+  .snap-row::-webkit-scrollbar {
+    display: none;
+  }
+  .snap-row > * {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+}
+
+/*
+ * Reveal on scroll. Pure CSS: scroll-driven where supported, otherwise the
+ * element simply renders in its final state. Never hides content without support.
+ *
+ * Scroll-driven animations are written as longhands on purpose. The production
+ * CSS minifier folds `animation` + `animation-timeline` into one shorthand,
+ * which Chrome rejects, silently killing every scroll animation in the build.
+ * `npm run check:launch` greps the build for that pattern.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal,
+    .reveal-img {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+    }
+    .reveal {
+      animation-name: reveal;
+      animation-range: entry 0% cover 28%;
+    }
+    .reveal-img {
+      animation-name: reveal-img;
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes reveal-img {
+  from {
+    opacity: 0.2;
+    clip-path: inset(6% 4% 6% 4%);
+    scale: 1.04;
+  }
+}

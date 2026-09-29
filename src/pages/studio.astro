@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Arch from '../components/Arch.astro';
+import Film from '../components/Film.astro';
+import SheetLabel from '../components/SheetLabel.astro';
+import SpecTable from '../components/SpecTable.astro';
+import Mandala from '../components/Mandala.astro';
+import ContactBand from '../components/ContactBand.astro';
+import { site } from '../data/site';
+import panelsPoster from '../assets/loops/heritage-panels.jpg';
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.founder.name,
+  jobTitle: site.founder.role,
+  worksFor: { '@id': `${site.url}/#business` },
+  sameAs: [site.instagram.url],
+};
+
+// Credentials read like a title block. Bracketed until Abhinav supplies them.
+const record = [
+  { label: 'Led by', value: `${site.founder.name}, ${site.founder.role}` },
+  { label: 'Education', value: '[Degree, institution, year]' },
+  { label: 'In practice since', value: '[Year]' },
+  { label: 'Studio', value: `${site.city}, ${site.region}` },
+  { label: 'Works across', value: '[Neighbourhoods and cities]' },
+];
+
+const scope = [
+  { label: 'Homes', value: 'Apartments, villas and independent houses. [Smallest job we take, e.g. a single kitchen]' },
+  { label: 'Workplaces', value: 'Offices, showrooms and shops' },
+  { label: 'Renovation', value: '[What we take on in an occupied home]' },
+  { label: 'Execution', value: 'Carpentry, surfaces, stone, lighting and the craft work: carving, jaali, brass and art panels. [Which trades are our own team]' },
+];
+---
+
+<Base
+  title="Studio"
+  description={`${site.shortName} is an interior design and execution studio in ${site.city}, led by ${site.founder.name}.`}
+  jsonLd={[person]}
+  sheet={{ no: '04', name: 'Studio' }}
+>
+  <PageIntro
+    sheet={{ no: '04', name: 'Studio' }}
+    title={`Led by ${site.founder.name} in ${site.city}.`}
+    lede={`${site.shortName} designs homes and runs the build through to handover.`}
+  >
+    <div slot="aside">
+      <h2 class="caps mb-3 text-muted">Record</h2>
+      <SpecTable rows={record} />
+    </div>
+  </PageIntro>
+
+  <section class="on-dark relative overflow-clip bg-walnut" aria-labelledby="words-title">
+    <Mandala class="pointer-events-none absolute -top-40 -left-40 size-[560px] text-brass/15" />
+    <div class="wrap relative grid gap-14 py-20 md:grid-cols-12 md:gap-10 md:py-32">
+      <div class="md:col-span-5">
+        <Arch ratio="4/5" class="reveal mx-auto w-full max-w-[420px]">
+          <Film name="heritage-panels" poster={panelsPoster} label="Camera moving across art panels on wardrobe shutters" sizes="(min-width: 768px) 420px, 100vw" />
+        </Arch>
+        <p class="label mt-5 text-center text-plaster/70">Art panels on wardrobe shutters</p>
+      </div>
+      <div class="md:col-span-6 md:col-start-7 md:self-center">
+        <SheetLabel no="04.1" name="In his words" dark as="h2" id="words-title" class="mb-8 md:mb-10" />
+        <p class="display-s max-w-[30ch] text-plaster/90">
+          [Abhinav, in his own words: why he started TriShakti, and what he will not compromise on. Two or three sentences.]
+        </p>
+        <p class="body-copy mt-8 max-w-md">[What the name TriShakti means to the studio, in one sentence.]</p>
+        <a href={site.instagram.url} rel="noopener" target="_blank" class="link label-lg mt-10 inline-block text-brass-light">
+          More of our work on Instagram<span class="sr-only"> (opens in a new tab)</span> <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap py-20 md:py-28" aria-labelledby="scope-title">
+    <div class="grid gap-14 lg:grid-cols-12 lg:gap-x-10">
+      <div class="lg:col-span-5">
+        <SheetLabel no="04.2" name="Scope of work" as="h2" id="scope-title" class="mb-8 md:mb-10" />
+        <p class="body-copy max-w-md">The work we take on.</p>
+      </div>
+      <div class="lg:col-span-6 lg:col-start-7">
+        <SpecTable rows={scope} />
+        <p class="body-copy mt-10 max-w-md">[The team: the site supervisor and the trades we work with, named with their consent.]</p>
+      </div>
+    </div>
+  </section>
+
+  <ContactBand />
+</Base>

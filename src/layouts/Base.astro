@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import type { ImageMetadata } from 'astro';
+import SEO from '../components/SEO.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+// Preloading the above-the-fold faces stops the headline reflowing when they swap in (CLS).
+import cormorantUrl from '@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url';
+import cormorantItalicUrl from '@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2?url';
+import jostUrl from '@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: ImageMetadata;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+  /** Drawing-sheet number and name, shown in the footer title block. */
+  sheet: { no: string; name: string };
+  headerTone?: 'light' | 'dark';
+}
+
+const { sheet, headerTone = 'light', ...seo } = Astro.props;
+
+// Prerender same-origin pages when a link is hovered or pressed (Chromium);
+// other browsers ignore the script.
+const speculation = JSON.stringify({
+  prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
+});
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0D3A35" />
+    {
+      [cormorantUrl, cormorantItalicUrl, jostUrl].map((href) => (
+        <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+      ))
+    }
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <SEO {...seo} />
+    <script type="speculationrules" is:inline set:html={speculation} />
+    <script is:inline>
+      // Only covers on screen may take part in the page transition. An offscreen
+      // named element would otherwise fly in from thousands of pixels away.
+      // Names are restored from data-vt each time, so a cover scrolled into view
+      // later (or after a back navigation) still morphs.
+      (() => {
+        const sync = (e) => {
+          if (!e.viewTransition) return;
+          for (const el of document.querySelectorAll('[data-vt]')) {
+            const r = el.getBoundingClientRect();
+            el.style.viewTransitionName = r.bottom < 0 || r.top > innerHeight ? 'none' : el.dataset.vt;
+          }
+        };
+        addEventListener('pageswap', sync);
+        addEventListener('pagereveal', sync);
+      })();
+    </script>
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only z-50 bg-ink px-4 py-3 text-plaster focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >Skip to content</a
+    >
+    <Header tone={headerTone} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer sheet={sheet} />
+  </body>
+</html>

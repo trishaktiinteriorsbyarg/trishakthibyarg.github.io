@@ -1,0 +1,30 @@
+---
+import SheetLabel from '../SheetLabel.astro';
+import StageGlyph from '../StageGlyph.astro';
+import { stages } from '../../data/process';
+---
+
+<section class="border-t border-hairline" aria-labelledby="process-strip-title">
+  <div class="wrap py-20 md:py-28">
+    <div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+      <div>
+        <SheetLabel no="02" name="Process" class="mb-8 md:mb-10" />
+        <h2 id="process-strip-title" class="display-m max-w-[18ch]">Five stages to handover.</h2>
+      </div>
+      <a href="/process/" class="link label-lg justify-self-start">How a project runs <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+
+    <ol class="mt-14 grid border-t border-hairline md:mt-20 lg:grid-cols-5">
+      {
+        stages.map((s, i) => (
+          <li class="reveal grid grid-cols-[56px_minmax(0,1fr)] gap-x-5 border-b border-hairline py-6 lg:block lg:border-b-0 lg:border-l lg:px-6 lg:py-8 lg:first:border-l-0 lg:first:pl-0">
+            <StageGlyph stage={i as 0 | 1 | 2 | 3 | 4} class="row-span-3 size-14 text-clay lg:mb-8 lg:size-16" />
+            <p class="label num text-clay">{String(i + 1).padStart(2, '0')}</p>
+            <h3 class="display-s mt-1 lg:mt-3">{s.title}</h3>
+            <p class="mt-2 text-[14px] leading-relaxed text-muted">{s.short}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
