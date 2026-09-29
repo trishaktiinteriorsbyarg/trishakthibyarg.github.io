@@ -1,6 +1,6 @@
 ---
-# Working title. Place, year, area and duration are unconfirmed, so this stays a
-# draft (dev and PUBLIC_SHOW_DRAFTS previews only) until the studio fills them in.
+# Working title. Place, year, area and duration are unconfirmed; until the studio
+# supplies them, those rows are left off the published page.
 title: Ivory Residence
 thesis: White gloss joinery with glass niches lit from inside, and a pooja niche seen through a doorway.
 typology: Residential
@@ -64,7 +64,7 @@ gallery:
     highlight: true
 featured: true
 order: 2
-draft: true
+draft: false
 ---
 
 [One paragraph on the family and what they asked for: who lives here, what the house had to hold, and the constraint that shaped the design.]

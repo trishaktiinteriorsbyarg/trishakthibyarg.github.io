@@ -1,6 +1,6 @@
 ---
-# Working title. Place, year, area and duration are unconfirmed, so this stays a
-# draft (dev and PUBLIC_SHOW_DRAFTS previews only) until the studio fills them in.
+# Working title. Place, year, area and duration are unconfirmed; until the studio
+# supplies them, those rows are left off the published page.
 title: Walnut Residence
 thesis: Peacocks and chhatri pavilions on the wardrobe doors, and a carved temple in the pooja room.
 typology: Residential
@@ -81,7 +81,7 @@ gallery:
     room: Ceilings
 featured: true
 order: 1
-draft: true
+draft: false
 ---
 
 [One paragraph on the family and what they asked for: who lives here, what the house had to hold, and the constraint that shaped the design.]
