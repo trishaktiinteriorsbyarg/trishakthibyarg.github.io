@@ -12,6 +12,7 @@ import ContactBand from '../components/ContactBand.astro';
 import { stages } from '../data/process';
 import { swatches } from '../data/materials';
 import { site } from '../data/site';
+import { confirmed, confirmedRows } from '../lib/confirmed';
 import { Picture } from 'astro:assets';
 import poojaTemplate from '../assets/diary/pooja-template.jpg';
 import carcass from '../assets/diary/wardrobe-carcass.jpg';
@@ -37,15 +38,16 @@ const kitchen = [
 
 const payment = [
   { label: 'Design fee', value: '[How it is charged and when]' },
-  { label: 'Quotation', value: '[Item-wise, against the signed drawings and material schedule]' },
+  { label: 'Quotation', value: 'Itemised, from measurements taken on site. No hidden charges.' },
+  { label: 'Agreement', value: 'Written and signed, with the terms set out' },
   { label: 'Payment stages', value: '[Milestones, e.g. on order, on carcass, on handover]' },
-  { label: 'Changes', value: '[How a change after sign-off is priced]' },
-  { label: 'After handover', value: '[Warranty and service visits]' },
+  { label: 'Changes', value: 'The price is fixed unless you change the scope' },
+  { label: 'After handover', value: 'One year of support, with a response within 48 hours' },
 ];
 ---
 
 <Base
-  title="Process"
+  title="Our interior design process"
   description={`How ${site.shortName} runs a project in five stages: what you sign, what you receive, and photos from site.`}
   sheet={{ no: '02', name: 'Process' }}
 >
@@ -94,13 +96,17 @@ const payment = [
                 <div>
                   <p class="label num text-clay">Stage {String(i + 1).padStart(2, '0')}</p>
                   <h2 class="display-m mt-2">{s.title}</h2>
-                  <p class="body-copy mt-5 max-w-[56ch]">{s.body}</p>
+                  <p class="body-copy mt-5 max-w-[56ch]">{confirmed(s.body)}</p>
+                  {confirmed(s.receive + ' · ' + s.detail) && (
                   <dl class="mt-8 grid gap-y-2 border-t border-hairline pt-4 text-[14px] sm:grid-cols-[8rem_minmax(0,1fr)]">
-                    <dt class="caps pt-1 text-muted">You receive</dt>
-                    <dd class:list={[s.receive.startsWith('[') && 'text-muted']}>{s.receive}</dd>
-                    <dt class="caps pt-1 text-muted">Time</dt>
-                    <dd class:list={[s.detail.startsWith('[') && 'text-muted']}>{s.detail}</dd>
+                    {confirmedRows([{ label: 'You receive', value: s.receive }, { label: 'Time', value: s.detail }]).map((r) => (
+                      <>
+                        <dt class="caps pt-1 text-muted">{r.label}</dt>
+                        <dd>{r.value}</dd>
+                      </>
+                    ))}
                   </dl>
+                  )}
 
                   {i === 2 && (
                     <div class="mt-10">
@@ -173,12 +179,11 @@ const payment = [
   <section class="wrap py-20 md:py-28" aria-labelledby="terms-title">
     <div class="grid gap-12 lg:grid-cols-12 lg:gap-x-10">
       <div class="lg:col-span-5">
-        <SheetLabel no="02.2" name="How payment works" class="mb-8 md:mb-10" />
-        <h2 id="terms-title" class="display-m max-w-[16ch]">Fees and payment stages.</h2>
-        <p class="body-copy mt-6 max-w-md">[How the quote is written and what it is checked against on site]</p>
+        <SheetLabel no="02.2" name="Pricing and terms" class="mb-8 md:mb-10" />
+        <h2 id="terms-title" class="display-m max-w-[16ch]">What we agree before work starts.</h2>
       </div>
       <div class="lg:col-span-6 lg:col-start-7 lg:pt-4">
-        <SpecTable rows={payment} />
+        <SpecTable rows={confirmedRows(payment)} />
       </div>
     </div>
   </section>

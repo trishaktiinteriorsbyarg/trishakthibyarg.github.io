@@ -5,6 +5,7 @@
  */
 import Wordmark from './Wordmark.astro';
 import { nav, site, whatsappUrl } from '../data/site';
+import { services, serviceHref } from '../data/services';
 
 interface Props {
   sheet: { no: string; name: string };
@@ -14,10 +15,10 @@ const year = new Date().getFullYear();
 const [emailUser, emailDomain] = site.email.split('@');
 
 const cells = [
-  { k: 'Studio', v: site.shortName },
+  { k: 'Studio', v: site.name },
   { k: 'Practice', v: 'Interior design and execution' },
   { k: 'Led by', v: site.founder.name },
-  { k: 'Based in', v: `${site.city}, ${site.region}` },
+  { k: 'Based in', v: `Kukatpally, ${site.city}` },
 ];
 ---
 
@@ -41,7 +42,11 @@ const cells = [
       </nav>
     </div>
 
-    <dl class="title-block mt-14 grid grid-cols-2 border border-ink-soft md:grid-cols-4">
+    <nav aria-label="Services" class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-plaster/80">
+      {services.map((s) => <a href={serviceHref(s)} class="link py-1">{s.name}</a>)}
+    </nav>
+
+    <dl class="title-block mt-10 grid grid-cols-2 border border-ink-soft md:grid-cols-4">
       {
         cells.map(({ k, v }) => (
           <div class="border-ink-soft p-4 md:p-5">
@@ -71,7 +76,7 @@ const cells = [
       </div>
     </dl>
 
-    <p class="mt-6 text-[12px] tracking-[0.04em] text-sage">© {year} {site.name}</p>
+    <p class="mt-6 text-[12px] tracking-[0.04em] text-sage">© {year} {site.legalName}</p>
   </div>
 </footer>
 

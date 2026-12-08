@@ -36,7 +36,7 @@ const tbc = d.draft ? '[to confirm]' : null;
 const specs = [
   { k: 'Type', v: d.subtype },
   { k: 'Place', v: d.location ?? tbc },
-  { k: 'Scope', v: d.scope },
+  { k: 'Scope', v: d.scope ?? tbc },
   { k: 'Area', v: d.areaSqft ? `${d.areaSqft.toLocaleString('en-IN')} sq ft` : tbc },
   { k: 'Duration', v: d.durationWeeks ? `${d.durationWeeks} weeks` : tbc },
   { k: 'Year', v: d.year ? String(d.year) : tbc },
@@ -100,7 +100,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title={d.title} description={d.summary} image={d.cover.src} type="article" jsonLd={jsonLd} noindex={d.draft} sheet={{ no, name: d.title }}>
+<Base title={d.seoTitle ?? d.title} description={d.summary} image={d.cover.src} type="article" jsonLd={jsonLd} noindex={d.draft} sheet={{ no, name: d.title }}>
   {
     d.draft && (
       <p class="bg-brass/15 py-2.5 text-center text-[13px] text-rosewood">
@@ -174,7 +174,7 @@ const jsonLd = [
         {
           refs.length > 0 && (
             <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-muted">
-              Grades:
+              Materials:
               {refs.map((g) => (
                 <a href={`/materials/#${g.id}`} class="link-static text-rosewood">
                   {g.title}

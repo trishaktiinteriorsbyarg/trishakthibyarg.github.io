@@ -42,7 +42,7 @@ const mobile = '(max-width: 767px)';
     <source type="image/webp" srcset={main.webp} sizes={sizes} />
     <img
       src={fallback.src}
-      alt=""
+      alt={label}
       width={poster.width}
       height={poster.height}
       class="absolute inset-0 size-full object-cover"
@@ -59,7 +59,8 @@ const mobile = '(max-width: 767px)';
     preload="none"
     disablepictureinpicture
     disableRemotePlayback
-    aria-label={label}
+    aria-hidden="true"
+    tabindex="-1"
   >
     {portrait && <source media={mobile} src={`/video/${portrait.name}.webm`} type="video/webm" />}
     {portrait && <source media={mobile} src={`/video/${portrait.name}.mp4`} type="video/mp4" />}

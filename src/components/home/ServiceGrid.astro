@@ -1,0 +1,32 @@
+---
+/* Photo tiles linking to each service page. */
+import Figure from '../Figure.astro';
+import SheetLabel from '../SheetLabel.astro';
+import { services, serviceHref } from '../../data/services';
+---
+
+<section class="border-t border-hairline" aria-labelledby="services-title">
+  <div class="wrap py-20 md:py-28">
+    <div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+      <div>
+        <SheetLabel no="06" name="Services" class="mb-8 md:mb-10" />
+        <h2 id="services-title" class="display-m max-w-[20ch]">Home interiors, room by room.</h2>
+      </div>
+      <a href="/services/" class="link label-lg justify-self-start">All services <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <ul class="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-16 md:grid-cols-3 md:gap-x-8 md:gap-y-14">
+      {
+        services.map((s) => (
+          <li class="group relative">
+            <Figure src={s.cover.src} alt={s.cover.alt} ratio="4/5" sizes="(min-width: 768px) 30vw, 50vw" />
+            <h3 class="mt-4 border-t border-hairline pt-3 font-sans text-[16px] font-medium tracking-normal">
+              <a href={serviceHref(s)} class="after:absolute after:inset-0">
+                {s.name}
+              </a>
+            </h3>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

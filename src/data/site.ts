@@ -2,10 +2,14 @@
 export const site = {
   name: 'TriShakti Interiors by ARG',
   shortName: 'TriShakti by ARG',
+  /** Ends every page title, so a search for the company name matches. */
+  titleName: 'TriShakti Interiors',
+  /** As registered, and as on the Google Business Profile. */
+  legalName: 'TriShakti Interiors By ARG Pvt Ltd',
   url: 'https://www.trishakthibyarg.com',
-  tagline: 'Interior design and execution in Hyderabad',
+  tagline: 'Interior designers in Hyderabad',
   description:
-    'Interior design and execution studio in Hyderabad, led by Abhinav Reddy Gotham. Homes and workplaces, designed and run through to handover.',
+    'Interior designers in Hyderabad for villas, apartments and workplaces. 3D design first, itemised quote, signed agreement and one year of support.',
   founder: {
     name: 'Abhinav Reddy Gotham',
     role: 'Founder and Director',
@@ -26,11 +30,15 @@ export const site = {
   city: 'Hyderabad',
   region: 'Telangana',
   country: 'IN',
-  // Unknown until Abhinav confirms. Left null so nothing invented reaches JSON-LD.
-  streetAddress: null as string | null,
-  postalCode: null as string | null,
-  openingHours: null as string | null,
-  googleBusinessUrl: null as string | null,
+  // Address, hours and position match the Google Business Profile. Change both together.
+  streetAddress: 'DM/30, Dharma Reddy Colony Phase I, KPHB Colony, Kukatpally' as string | null,
+  postalCode: '500072' as string | null,
+  openingHours: 'Mo-Su 09:00-17:00' as string | null,
+  geo: { latitude: 17.4938391, longitude: 78.3944132 },
+  googleBusinessUrl:
+    'https://www.google.com/maps/search/?api=1&query=TriShakti%20Interiors%20By%20ARG&query_place_id=ChIJeTq5dMyRyzsR6iJczzofgqQ' as string | null,
+  /** Other spellings people search for. */
+  alternateNames: ['TriShakti Interiors', 'TriShakti by ARG', 'Trishakthi by ARG'],
 } as const;
 
 export const whatsappUrl = (message: string = site.whatsapp.message) =>
@@ -38,6 +46,7 @@ export const whatsappUrl = (message: string = site.whatsapp.message) =>
 
 export const nav = [
   { href: '/work/', label: 'Work' },
+  { href: '/services/', label: 'Services' },
   { href: '/process/', label: 'Process' },
   { href: '/materials/', label: 'Materials' },
   { href: '/studio/', label: 'Studio' },

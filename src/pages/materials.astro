@@ -8,6 +8,7 @@ import ContactBand from '../components/ContactBand.astro';
 import { materialGroups } from '../data/materials';
 import { getProjects, projectHref } from '../lib/projects';
 import { site } from '../data/site';
+import { confirmed, confirmedRows } from '../lib/confirmed';
 
 const projects = await getProjects();
 const usedIn = (id: string) => projects.filter((p) => (p.data.materialRefs as string[]).includes(id));
@@ -21,17 +22,19 @@ const schedule = [
   { zone: 'Bedroom', item: 'Hinges', material: '[Soft-close hinge]', grade: '[Series]', brand: '[Brand]' },
   { zone: 'Pooja', item: 'Jaali screen', material: '[Wood or MDF]', grade: '[CNC or hand-cut]', brand: '[Workshop]' },
 ];
+// The sample appears once at least one row has real values.
+const showSchedule = schedule.some((r) => confirmed(r.material));
 ---
 
 <Base
-  title="Materials"
-  description={`The plywood, hardware, surfaces, stone and craft finishes ${site.shortName} builds with, and the grade of each.`}
+  title="Interior materials and finishes"
+  description={`The plywood, hardware, surfaces, stone and craft finishes ${site.shortName} builds with in ${site.city} homes.`}
   sheet={{ no: '03', name: 'Materials' }}
 >
   <PageIntro
     sheet={{ no: '03', name: 'Materials' }}
     title="What we build with."
-    lede="Plywood, hardware, surfaces, stone and craft finishes, with the grade we use for each."
+    lede="Plywood, hardware, surfaces, stone and craft finishes. You inspect and approve them before work starts."
   >
     <nav slot="aside" aria-label="Material groups" class="border-t border-hairline pt-5">
       <p class="caps text-muted">On this sheet</p>
@@ -71,7 +74,7 @@ const schedule = [
                 {g.title}
               </h2>
               <p class="body-copy mt-5 max-w-[48ch]">{g.why}</p>
-              <SpecTable rows={g.specs} class="mt-10" />
+              {confirmedRows(g.specs).length > 0 && <SpecTable rows={confirmedRows(g.specs)} class="mt-10" />}
               {projectsUsing.length > 0 && (
                 <p class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-muted">
                   Used in
@@ -89,6 +92,7 @@ const schedule = [
     })
   }
 
+  {showSchedule && (
   <section class="on-dark bg-ink" aria-labelledby="schedule-title">
     <div class="wrap py-20 md:py-28">
       <SheetLabel no="03.1" name="The material schedule" dark class="mb-8 md:mb-10" />
@@ -119,6 +123,7 @@ const schedule = [
       <p class="label mt-4 text-plaster/60 md:hidden" aria-hidden="true">Swipe for grade and brand →</p>
     </div>
   </section>
+  )}
 
   <ContactBand />
 </Base>

@@ -8,6 +8,7 @@ import SpecTable from '../components/SpecTable.astro';
 import Mandala from '../components/Mandala.astro';
 import ContactBand from '../components/ContactBand.astro';
 import { site } from '../data/site';
+import { confirmedRows } from '../lib/confirmed';
 import panelsPoster from '../assets/loops/heritage-panels.jpg';
 
 const person = {
@@ -24,7 +25,7 @@ const record = [
   { label: 'Led by', value: `${site.founder.name}, ${site.founder.role}` },
   { label: 'Education', value: '[Degree, institution, year]' },
   { label: 'In practice since', value: '[Year]' },
-  { label: 'Studio', value: `${site.city}, ${site.region}` },
+  { label: 'Studio', value: `Kukatpally, ${site.city}` },
   { label: 'Works across', value: '[Neighbourhoods and cities]' },
 ];
 
@@ -37,8 +38,8 @@ const scope = [
 ---
 
 <Base
-  title="Studio"
-  description={`${site.shortName} is an interior design and execution studio in ${site.city}, led by ${site.founder.name}.`}
+  title="About us and Abhinav Reddy Gotham"
+  description={`${site.legalName} is an interior design and execution studio in ${site.city}, led by ${site.founder.name}.`}
   jsonLd={[person]}
   sheet={{ no: '04', name: 'Studio' }}
 >
@@ -49,7 +50,7 @@ const scope = [
   >
     <div slot="aside">
       <h2 class="caps mb-3 text-muted">Record</h2>
-      <SpecTable rows={record} />
+      <SpecTable rows={confirmedRows(record)} />
     </div>
   </PageIntro>
 
@@ -63,11 +64,11 @@ const scope = [
         <p class="label mt-5 text-center text-plaster/70">Art panels on wardrobe shutters</p>
       </div>
       <div class="md:col-span-6 md:col-start-7 md:self-center">
-        <SheetLabel no="04.1" name="In his words" dark as="h2" id="words-title" class="mb-8 md:mb-10" />
+        <SheetLabel no="04.1" name="What we stand by" dark as="h2" id="words-title" class="mb-8 md:mb-10" />
         <p class="display-s max-w-[30ch] text-plaster/90">
-          [Abhinav, in his own words: why he started TriShakti, and what he will not compromise on. Two or three sentences.]
+          We do not cheat on material or quality. What is written in your documents is what goes into your home.
         </p>
-        <p class="body-copy mt-8 max-w-md">[What the name TriShakti means to the studio, in one sentence.]</p>
+        <p class="body-copy mt-8 max-w-md">You are invited to inspect and approve the material before work starts.</p>
         <a href={site.instagram.url} rel="noopener" target="_blank" class="link label-lg mt-10 inline-block text-brass-light">
           More of our work on Instagram<span class="sr-only"> (opens in a new tab)</span> <span class="arrow" aria-hidden="true">→</span>
         </a>
@@ -79,11 +80,12 @@ const scope = [
     <div class="grid gap-14 lg:grid-cols-12 lg:gap-x-10">
       <div class="lg:col-span-5">
         <SheetLabel no="04.2" name="Scope of work" as="h2" id="scope-title" class="mb-8 md:mb-10" />
-        <p class="body-copy max-w-md">The work we take on.</p>
+        <p class="body-copy max-w-md">
+          {site.legalName} is an interior design company in Kukatpally, {site.city}. ARG stands for its founder, {site.founder.name}. You may also see the name spelled Trishakthi, as in our web address.
+        </p>
       </div>
       <div class="lg:col-span-6 lg:col-start-7">
-        <SpecTable rows={scope} />
-        <p class="body-copy mt-10 max-w-md">[The team: the site supervisor and the trades we work with, named with their consent.]</p>
+        <SpecTable rows={confirmedRows(scope)} />
       </div>
     </div>
   </section>

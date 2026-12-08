@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Figure from '../../components/Figure.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { services, serviceHref } from '../../data/services';
+---
+
+<Base
+  title="Home interior services in Hyderabad"
+  description="Villa and apartment interiors, modular kitchens, wardrobes, living rooms and pooja rooms in Hyderabad, by TriShakti Interiors by ARG."
+  sheet={{ no: '06', name: 'Services' }}
+>
+  <PageIntro sheet={{ no: '06', name: 'Services' }} title="Home interiors in Hyderabad." lede="We design the rooms and run the work on site. Choose a type of home or a room." />
+  <ul class="wrap grid gap-12 pb-20 md:grid-cols-3 md:gap-8 md:pb-28">
+    {
+      services.map((s, i) => (
+        <li class="group relative">
+          <Figure src={s.cover.src} alt={s.cover.alt} ratio="4/5" sizes="(min-width: 768px) 30vw, 100vw" eager={i === 0} />
+          <h2 class="display-s mt-6">
+            <a href={serviceHref(s)} class="after:absolute after:inset-0">
+              {s.name}
+            </a>
+          </h2>
+          <p class="body-copy mt-3">{s.lede}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <ContactBand />
+</Base>

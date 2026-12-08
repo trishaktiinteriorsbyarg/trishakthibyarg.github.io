@@ -6,6 +6,7 @@ import ProjectChapter from '../components/home/ProjectChapter.astro';
 import ProcessStrip from '../components/home/ProcessStrip.astro';
 import MaterialLibrary from '../components/home/MaterialLibrary.astro';
 import FounderBand from '../components/home/FounderBand.astro';
+import ServiceGrid from '../components/home/ServiceGrid.astro';
 import Arcade from '../components/home/Arcade.astro';
 import ContactBand from '../components/ContactBand.astro';
 import SheetLabel from '../components/SheetLabel.astro';
@@ -19,6 +20,16 @@ const all = await getProjects();
 const heroProject = all.find((p) => p.id === 'ivory-residence');
 const testimonials = await getCollection('testimonials');
 
+// Tells Google which name to show for the site, and the other spellings.
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  alternateName: site.alternateNames,
+  url: `${site.url}/`,
+  publisher: { '@id': `${site.url}/#business` },
+};
+
 // Drawing "general notes": the studio's working rules, stated plainly.
 const notes = [
   { title: 'One point of contact', body: 'You deal with the studio for the drawings and for the work on site.' },
@@ -27,7 +38,7 @@ const notes = [
 ];
 ---
 
-<Base title={site.tagline} description={site.description} image={heroPoster} sheet={{ no: '00', name: 'Home' }} headerTone="dark">
+<Base title={`${site.name} · ${site.tagline}`} description={site.description} image={heroPoster} jsonLd={[website]} sheet={{ no: '00', name: 'Home' }} headerTone="dark">
   <HeroArch project={heroProject && { href: projectHref(heroProject), title: heroProject.data.title }} />
 
   <section class="wrap py-24 md:py-36" aria-labelledby="statement-title">
@@ -37,6 +48,9 @@ const notes = [
         <h2 id="statement-title" class="display-m max-w-[24ch]">
           We design homes and run the build, down to the brass plaques on the pooja doors.
         </h2>
+        <p class="body-copy mt-8 max-w-[56ch]">
+          {site.name} is an interior design company in Kukatpally, {site.city}. We design and build interiors for villas, apartments and workplaces, from kitchens and wardrobes to carved pooja rooms.
+        </p>
       </div>
       <div class="lg:col-span-4 lg:col-start-9 lg:pt-24">
         <h3 class="caps mb-5 text-muted">General notes</h3>
@@ -74,6 +88,7 @@ const notes = [
     )
   }
 
+  <ServiceGrid />
   <ProcessStrip />
   <MaterialLibrary />
   <FounderBand />

@@ -5,26 +5,27 @@ import ContactForm from '../components/ContactForm.astro';
 import SheetLabel from '../components/SheetLabel.astro';
 import WhatsAppIcon from '../components/icons/WhatsAppIcon.astro';
 import { site, whatsappUrl } from '../data/site';
-import { stages } from '../data/process';
 
 const newTab = ' (opens in a new tab)';
 const direct = [
   { label: 'Call', value: site.phone.display, href: `tel:${site.phone.e164}` },
   { label: 'Write', value: site.email, href: `mailto:${site.email}` },
   { label: 'Instagram', value: `@${site.instagram.handle}`, href: site.instagram.url, external: true },
-  { label: 'Studio', value: `${site.city}, ${site.region}` },
+  { label: 'Studio', value: `${site.streetAddress}, ${site.city} ${site.postalCode}` },
+  { label: 'Map', value: 'Open in Google Maps', href: site.googleBusinessUrl!, external: true },
+  { label: 'Hours', value: 'Every day, 9 am to 5 pm' },
 ];
 
 const next = [
   { title: 'We call you back', body: 'To hear what the space is and what it has to do.' },
   { title: 'We visit the site', body: 'To measure it and walk it with you.' },
-  { title: 'A written brief', body: stages[0].receive },
+  { title: 'We cost it item by item', body: 'So you can see what each part of the work costs.' },
 ];
 ---
 
 <Base
-  title="Contact"
-  description={`Start a project with ${site.shortName} in ${site.city}. Call, WhatsApp or send the details of your space.`}
+  title="Contact our Kukatpally studio"
+  description={`Start a project with ${site.shortName} in Kukatpally, ${site.city}. Call, WhatsApp or send the details of your space.`}
   sheet={{ no: '05', name: 'Contact' }}
 >
   <PageIntro

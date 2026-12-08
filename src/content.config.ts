@@ -39,7 +39,9 @@ const projects = defineCollection({
         year: z.number().int().min(2015).max(2100).optional(),
         areaSqft: z.number().int().positive().optional(),
         durationWeeks: z.number().int().positive().optional(),
-        scope: z.string().min(1),
+        scope: z.string().min(1).optional(),
+        /** Search title, when the project name alone says too little. */
+        seoTitle: z.string().min(1).optional(),
         rooms: z.array(z.string()).min(1),
         materials: z.array(z.string()).min(1),
         materialRefs: z.array(z.enum(materialIds)).default([]),
@@ -51,7 +53,7 @@ const projects = defineCollection({
         beforeAfter: z.array(z.object({ before: photo, after: photo })).default([]),
         /** A design render beside the same room as built. `credit` names the visualiser. */
         drawnBuilt: z
-          .array(z.object({ drawn: photo, built: photo, caption: z.string().optional(), credit: z.string().min(1) }))
+          .array(z.object({ drawn: photo, built: photo, caption: z.string().optional(), credit: z.string().min(1).optional() }))
           .default([]),
         featured: z.boolean().default(false),
         order: z.number().default(100),

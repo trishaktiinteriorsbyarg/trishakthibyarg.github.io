@@ -78,7 +78,7 @@ export const materialGroups: MaterialGroup[] = [
   {
     id: 'craft',
     title: 'Craft finishes',
-    why: 'Art panels, carving, brass and jaali are the parts of a room drawn for one family. The lines below record who makes each one and how.',
+    why: 'Art panels, carving, brass and jaali are the parts of a room drawn for one family.',
     image: paintedPanel,
     imageAlt: 'Floral art panel on a wardrobe shutter, framed in a cusped arch',
     specs: [

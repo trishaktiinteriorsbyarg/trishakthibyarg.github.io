@@ -5,7 +5,7 @@ title: Ivory Residence
 thesis: White gloss joinery with glass niches lit from inside, and a pooja niche seen through a doorway.
 typology: Residential
 subtype: Residence
-scope: '[Scope, e.g. design and full execution]'
+seoTitle: 'Ivory Residence: white gloss and backlit glass interiors'
 rooms: [Living, Pooja, Kitchen, Bedrooms]
 materials:
   - White gloss wardrobes
@@ -34,7 +34,6 @@ drawnBuilt:
       src: ../../../assets/work/white/built-bedroom.jpg
       alt: The same wall as built, the lit glass niche beside white shutters and the window seat, the bed still wrapped
     caption: Bedroom, wardrobe wall
-    credit: 'Visualisation: [credit to confirm]'
 gallery:
   - src: ../../../assets/work/white/mural-wide.jpg
     alt: Radha-Krishna artwork glowing against vertical wood panelling
@@ -67,8 +66,4 @@ order: 2
 draft: false
 ---
 
-[One paragraph on the family and what they asked for: who lives here, what the house had to hold, and the constraint that shaped the design.]
-
 Most of the joinery is white gloss. The warm notes are a Radha-Krishna artwork lit from behind against wood panelling and a wood-finish loft over the kitchen. Glass niches in the wardrobes are lit from inside, and the second bedroom has tinted glass shutters.
-
-[A paragraph on how it was built and what the family noticed first when they walked in.]

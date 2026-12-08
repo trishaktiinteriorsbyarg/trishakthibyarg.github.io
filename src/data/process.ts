@@ -6,7 +6,7 @@ export const stages = [
     title: 'Site visit and brief',
     short: 'We measure the site and write down what it has to do.',
     body: 'We walk the site with you, measure it, and write down what the space has to do and who it is for.',
-    receive: '[What you receive, e.g. measured plan and written brief]',
+    receive: 'Detailed measurements, then an itemised costing',
     detail: '[Typical duration]',
   },
   {
@@ -14,7 +14,7 @@ export const stages = [
     title: 'Design',
     short: 'Layouts, elevations and 3D views that you sign off.',
     body: 'Layouts, elevations and 3D views. We revise them with you, and you sign the final set before anything is cut.',
-    receive: '[Drawings and views you receive] · [Revision rounds included]',
+    receive: 'Layouts, elevations and 3D views before work starts · [Revision rounds included]',
     detail: '[Typical duration]',
   },
   {
@@ -22,7 +22,7 @@ export const stages = [
     title: 'Material sign-off',
     short: 'Every board, stone and fitting shown to you and recorded by grade.',
     body: 'Every board, laminate, stone and fitting is shown to you and recorded by grade before it is ordered.',
-    receive: '[Whether you get a written material schedule, and what it lists]',
+    receive: 'The materials in writing, and an invitation to inspect and approve them before work starts',
     detail: '[When the materials are agreed]',
   },
   {
@@ -38,7 +38,7 @@ export const stages = [
     title: 'Handover',
     short: 'A walkthrough against the drawings, then the keys.',
     body: 'A final walkthrough against the drawings, snags closed, then the keys. [If the family has a griha pravesam date, how we plan handover around it]',
-    receive: '[Warranty or after-care terms] · [What happens after handover]',
+    receive: 'One year of support, with a response within 48 hours',
     detail: '[How long snagging takes]',
   },
 ] as const;
