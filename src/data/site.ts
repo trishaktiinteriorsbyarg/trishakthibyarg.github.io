@@ -34,9 +34,9 @@ export const site = {
   city: 'Hyderabad',
   region: 'Telangana',
   country: 'IN',
-  // Address, hours and position match the Google Business Profile. Change both together.
-  streetAddress: 'DM/30, Dharma Reddy Colony Phase I, KPHB Colony, Kukatpally' as string | null,
-  postalCode: '500072' as string | null,
+  // Address confirmed by Abhinav on 8 December 2026. Keep the Google Business Profile the same.
+  streetAddress: '15-31-31, Dharma Reddy Colony Phase 1, Kukatpally' as string | null,
+  postalCode: '500085' as string | null,
   openingHours: 'Mo-Su 09:00-17:00' as string | null,
   geo: { latitude: 17.4938391, longitude: 78.3944132 },
   googleBusinessUrl:
