@@ -27,6 +27,10 @@ export const site = {
     handle: 'trishakti_by_arg',
     url: 'https://www.instagram.com/trishakti_by_arg/',
   },
+  youtube: {
+    handle: 'trishakti_by_arg',
+    url: 'https://www.youtube.com/@trishakti_by_arg',
+  },
   city: 'Hyderabad',
   region: 'Telangana',
   country: 'IN',
@@ -47,6 +51,7 @@ export const whatsappUrl = (message: string = site.whatsapp.message) =>
 export const nav = [
   { href: '/work/', label: 'Work' },
   { href: '/services/', label: 'Services' },
+  { href: '/videos/', label: 'Videos' },
   { href: '/process/', label: 'Process' },
   { href: '/materials/', label: 'Materials' },
   { href: '/studio/', label: 'Studio' },

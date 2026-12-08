@@ -51,7 +51,7 @@ const business: Record<string, unknown> = {
   geo: { '@type': 'GeoCoordinates', ...site.geo },
   ...(site.googleBusinessUrl && { hasMap: site.googleBusinessUrl }),
   ...(site.openingHours && { openingHours: site.openingHours }),
-  sameAs: [site.instagram.url],
+  sameAs: [site.instagram.url, site.youtube.url],
 };
 
 const graph = [business, ...jsonLd];

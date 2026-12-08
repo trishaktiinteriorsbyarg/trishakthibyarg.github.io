@@ -7,7 +7,6 @@ import Arch from '../Arch.astro';
 import Film from '../Film.astro';
 import SheetLabel from '../SheetLabel.astro';
 import { arcade } from '../../data/films';
-import { site } from '../../data/site';
 ---
 
 <section class="border-t border-hairline" aria-labelledby="arcade-title">
@@ -17,9 +16,7 @@ import { site } from '../../data/site';
         <SheetLabel name="On film" class="mb-8 md:mb-10" />
         <h2 id="arcade-title" class="display-m max-w-[18ch]">Short films from finished homes.</h2>
       </div>
-      <a href={site.instagram.url} rel="noopener" target="_blank" class="link label-lg justify-self-start">
-        @{site.instagram.handle}<span class="sr-only"> on Instagram (opens in a new tab)</span> <span class="arrow" aria-hidden="true">→</span>
-      </a>
+      <a href="/videos/" class="link label-lg justify-self-start">All videos <span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
   <ul

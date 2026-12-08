@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ContactBand from '../components/ContactBand.astro';
+import { videos, reelUrl } from '../data/videos';
+import { site } from '../data/site';
+
+const month = (d: string) => new Date(d).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const newTab = ' (opens in a new tab)';
+---
+
+<Base
+  title="Home interior videos, Hyderabad"
+  description="Watch homes by TriShakti Interiors by ARG in Narsingi, Kokapet, Tellapur, Kompally, Hayath Nagar and My Home Trisada, finished and in progress."
+  sheet={{ no: '07', name: 'Videos' }}
+>
+  <PageIntro sheet={{ no: '07', name: 'Videos' }} title="Homes on video." lede="Finished homes and work on site, from Narsingi and Kokapet to Tellapur and Kompally.">
+    <p class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+      <a class="link-static" href={site.instagram.url} rel="noopener" target="_blank">Follow on Instagram<span class="sr-only">{newTab}</span></a>
+      <a class="link-static" href={site.youtube.url} rel="noopener" target="_blank">Subscribe on YouTube<span class="sr-only">{newTab}</span></a>
+    </p>
+  </PageIntro>
+
+  <ul class="wrap grid gap-x-8 gap-y-16 pb-20 md:grid-cols-2 md:pb-28 lg:grid-cols-3">
+    {
+      videos.map((v) => (
+        <li>
+          {/* Instagram's own player. The link below still works where embeds are blocked. */}
+          <div class="reel overflow-hidden border border-hairline bg-plaster-deep">
+            <iframe src={`${reelUrl(v)}embed/`} title={v.title} loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture; web-share" class="block w-full border-0" />
+          </div>
+          <h2 class="display-s mt-6">{v.title}</h2>
+          <p class="body-copy mt-3">{v.text}</p>
+          <p class="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[14px] text-muted">
+            <time datetime={v.date}>{month(v.date)}</time>
+            <a class="link-static text-rosewood" href={reelUrl(v)} rel="noopener" target="_blank">
+              Watch on Instagram<span class="sr-only">: {v.title}{newTab}</span>
+            </a>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+  <ContactBand />
+</Base>
+
+<style>
+  /* Instagram's player is a 54px header, then the video at 4:5, then a footer.
+     The frame is cut after the video; title and link sit below it. */
+  li {
+    container-type: inline-size;
+  }
+  .reel {
+    height: calc(54px + 125cqw);
+  }
+  .reel iframe {
+    height: calc(100% + 200px);
+  }
+</style>
