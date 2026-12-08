@@ -28,8 +28,8 @@ export const site = {
     url: 'https://www.instagram.com/trishakti_by_arg/',
   },
   youtube: {
-    handle: 'trishakti_by_arg',
-    url: 'https://www.youtube.com/@trishakti_by_arg',
+    handle: 'Trishaktibyarg',
+    url: 'https://www.youtube.com/@Trishaktibyarg',
   },
   city: 'Hyderabad',
   region: 'Telangana',
