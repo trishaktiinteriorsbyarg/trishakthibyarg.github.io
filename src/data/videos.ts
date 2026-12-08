@@ -14,16 +14,16 @@ export const videos: Video[] = [
   {
     id: 'DfH0TmHzt3E',
     date: '2026-10-30',
-    title: 'Home interiors in Narsingi: Project SVR',
+    title: 'SVNR Breeza, Narsingi: the finishing up close',
     area: 'Narsingi',
-    text: 'A close look at the finishing in Project SVR, from aligned edges to the insides of the units.',
+    text: 'A close look at Project SVR, from aligned edges to the insides of the units.',
   },
   {
     id: 'DfB14zVRKgp',
     date: '2026-10-28',
-    title: 'My Home Trisada: interiors in progress',
-    area: 'My Home Trisada',
-    text: 'Work under way at My Home Trisada, from planning and materials to the work on site.',
+    title: 'My Home Tridasa: interiors in progress',
+    area: 'My Home Tridasa',
+    text: 'Work under way at My Home Tridasa, from planning and materials to the work on site.',
   },
   {
     id: 'DeZCkrkTTf4',

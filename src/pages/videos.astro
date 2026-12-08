@@ -11,7 +11,7 @@ const newTab = ' (opens in a new tab)';
 
 <Base
   title="Home interior videos, Hyderabad"
-  description="Watch homes by TriShakti Interiors by ARG in Narsingi, Kokapet, Tellapur, Kompally, Hayath Nagar and My Home Trisada, finished and in progress."
+  description="Watch homes by TriShakti Interiors by ARG in Narsingi, Kokapet, Tellapur, Kompally, Hayath Nagar and My Home Tridasa, finished and in progress."
   sheet={{ no: '07', name: 'Videos' }}
 >
   <PageIntro sheet={{ no: '07', name: 'Videos' }} title="Homes on video." lede="Finished homes and work on site, from Narsingi and Kokapet to Tellapur and Kompally.">
@@ -27,7 +27,7 @@ const newTab = ' (opens in a new tab)';
         <li>
           {/* Instagram's own player. The link below still works where embeds are blocked. */}
           <div class="reel overflow-hidden border border-hairline bg-plaster-deep">
-            <iframe src={`${reelUrl(v)}embed/`} title={v.title} loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture; web-share" class="block w-full border-0" />
+            <iframe src={`${reelUrl(v)}embed/`} title={v.title} loading="lazy" scrolling="no" allowfullscreen allow="encrypted-media; picture-in-picture; web-share" class="block w-full border-0" />
           </div>
           <h2 class="display-s mt-6">{v.title}</h2>
           <p class="body-copy mt-3">{v.text}</p>
