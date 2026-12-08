@@ -7,6 +7,6 @@ interface Props {
 const { class: className = '', tone = 'plaster' } = Astro.props;
 ---
 
-<span class:list={['font-display font-semibold tracking-normal whitespace-nowrap', className]}>
-  TriShakti <em class:list={['font-medium italic', tone === 'ink' ? 'text-brass-light' : 'text-clay']}>by ARG</em>
+<span class:list={['font-display font-normal tracking-normal whitespace-nowrap', className]}>
+  TriShakti <em class:list={['not-italic', tone === 'ink' ? 'text-brass-light' : 'text-clay']}>by ARG</em>
 </span>

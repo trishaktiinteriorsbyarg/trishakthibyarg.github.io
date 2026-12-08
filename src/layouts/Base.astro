@@ -5,9 +5,8 @@ import SEO from '../components/SEO.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 // Preloading the above-the-fold faces stops the headline reflowing when they swap in (CLS).
-import cormorantUrl from '@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url';
-import cormorantItalicUrl from '@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2?url';
-import jostUrl from '@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url';
+import displayUrl from '@fontsource/marcellus/files/marcellus-latin-400-normal.woff2?url';
+import sansUrl from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -35,9 +34,9 @@ const speculation = JSON.stringify({
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0D3A35" />
+    <meta name="theme-color" content="#153E50" />
     {
-      [cormorantUrl, cormorantItalicUrl, jostUrl].map((href) => (
+      [displayUrl, sansUrl].map((href) => (
         <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
       ))
     }

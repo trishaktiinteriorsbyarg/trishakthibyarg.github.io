@@ -18,7 +18,8 @@ const newTab = ' (opens in a new tab)';
 
 <header class:list={['site-header z-40', dark ? 'on-dark absolute inset-x-0 top-0 text-cream' : 'relative text-rosewood']}>
   <div class="wrap flex h-16 items-center justify-between gap-8 md:h-24">
-    <a href="/" class="text-[19px] md:text-[23px]" aria-label="TriShakti by ARG, home">
+    <a href="/" class="flex items-center gap-3 text-[19px] md:text-[23px]" aria-label="TriShakti by ARG, home">
+      <img src="/icon-192.png" alt="" width="44" height="44" class="size-9 rounded-md md:size-11" />
       <Wordmark tone={dark ? 'ink' : 'plaster'} />
     </a>
 
@@ -50,7 +51,7 @@ const newTab = ' (opens in a new tab)';
       <Mandala class="absolute -right-24 -bottom-24 size-72 text-brass/25" />
     </div>
     <div class="wrap relative flex h-16 items-center justify-between md:h-24">
-      <a href="/" class="text-[19px] md:text-[23px]"><Wordmark tone="ink" /></a>
+      <a href="/" class="flex items-center gap-3 text-[19px] md:text-[23px]"><img src="/icon-192.png" alt="" width="44" height="44" class="size-9 rounded-md md:size-11" /><Wordmark tone="ink" /></a>
       <button type="button" class="label-lg -mr-2 flex h-11 items-center px-2" command="close" commandfor="site-menu" autofocus data-menu-close>
         Close
       </button>
