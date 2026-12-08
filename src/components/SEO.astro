@@ -39,7 +39,7 @@ const business: Record<string, unknown> = {
   email: site.email,
   description: site.description,
   founder: { '@type': 'Person', name: site.founder.name, jobTitle: site.founder.role },
-  areaServed: { '@type': 'City', name: site.city },
+  areaServed: [{ '@type': 'City', name: site.city }, ...site.areas.map((a) => ({ '@type': 'Place', name: `${a}, ${site.city}` }))],
   address: {
     '@type': 'PostalAddress',
     addressLocality: site.city,

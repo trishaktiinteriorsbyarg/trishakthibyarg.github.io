@@ -33,6 +33,8 @@ export const site = {
   },
   city: 'Hyderabad',
   region: 'Telangana',
+  /** Places with a project the studio has shown publicly, on Instagram, YouTube or Google. */
+  areas: ['Kokapet', 'Narsingi', 'Tellapur', 'Kompally', 'Hayath Nagar', 'Miyapur', 'Sainikpuri'],
   country: 'IN',
   // Address confirmed by Abhinav on 8 December 2026. Keep the Google Business Profile the same.
   streetAddress: '15-31-31, Dharma Reddy Colony Phase 1, Kukatpally' as string | null,

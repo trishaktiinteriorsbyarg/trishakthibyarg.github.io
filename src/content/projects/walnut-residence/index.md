@@ -5,7 +5,7 @@ title: Walnut Residence
 thesis: Peacocks and chhatri pavilions on the wardrobe doors, and a carved temple in the pooja room.
 typology: Residential
 subtype: Residence
-seoTitle: 'Walnut Residence: carved pooja and art-panel wardrobes'
+seoTitle: 'Carved pooja room and wardrobes'
 rooms: [Bedrooms, Living, Pooja, Ceilings]
 materials:
   - Walnut-finish joinery with brass beading

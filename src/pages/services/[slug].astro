@@ -7,6 +7,7 @@ import SheetLabel from '../../components/SheetLabel.astro';
 import ContactBand from '../../components/ContactBand.astro';
 import { services, serviceHref, type Service } from '../../data/services';
 import { site } from '../../data/site';
+import { videos } from '../../data/videos';
 
 export const getStaticPaths = (() => services.map((service) => ({ params: { slug: service.slug }, props: { service } }))) satisfies GetStaticPaths;
 
@@ -15,6 +16,8 @@ interface Props {
 }
 const { service: s } = Astro.props;
 const others = services.filter((o) => o.slug !== s.slug);
+const clips = videos.filter((v) => s.videoIds?.includes(v.id));
+const list = new Intl.ListFormat('en-GB').format(site.areas);
 const url = new URL(serviceHref(s), Astro.site).href;
 const sheet = { no: `06.${services.indexOf(s) + 1}`, name: s.name };
 
@@ -70,6 +73,27 @@ const jsonLd = [
       </ul>
       <a href={s.project.href} class="link label-lg mt-12 inline-block">{s.project.label} <span class="arrow" aria-hidden="true">→</span></a>
     </div>
+  </section>
+
+  <section class="wrap grid gap-10 border-t border-hairline py-16 md:py-24 lg:grid-cols-12" aria-labelledby="areas-title">
+    <div class="lg:col-span-4">
+      <h2 id="areas-title" class="display-m">Where we work.</h2>
+      <p class="body-copy mt-5 max-w-md">Our studio is in Kukatpally, and we work across {site.city}. Our projects include homes in {list}.</p>
+    </div>
+    {
+      clips.length > 0 && (
+        <ul class="border-t border-brass lg:col-span-7 lg:col-start-6">
+          {clips.map((v) => (
+            <li class="border-b border-hairline py-5">
+              <a href={`/videos/#${v.id}`} class="link text-[17px] font-medium">
+                {v.title}
+              </a>
+              <p class="mt-1.5 text-[15px] text-muted">{v.text}</p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
   </section>
 
   <section class="wrap grid gap-10 border-t border-hairline py-16 md:py-24 lg:grid-cols-12" aria-labelledby="faq-title">

@@ -24,7 +24,7 @@ const newTab = ' (opens in a new tab)';
   <ul class="wrap grid gap-x-8 gap-y-16 pb-20 md:grid-cols-2 md:pb-28 lg:grid-cols-3">
     {
       videos.map((v) => (
-        <li>
+        <li id={v.id} class="scroll-mt-8">
           {/* Instagram's own player. The link below still works where embeds are blocked. */}
           <div class="reel overflow-hidden border border-hairline bg-plaster-deep">
             <iframe src={`${reelUrl(v)}embed/`} title={v.title} loading="lazy" scrolling="no" allowfullscreen allow="encrypted-media; picture-in-picture; web-share" class="block w-full border-0" />

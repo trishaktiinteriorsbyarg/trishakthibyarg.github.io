@@ -43,6 +43,8 @@ export interface Service {
   gallery: Photo[];
   faqs: { q: string; a: string }[];
   project: { href: string; label: string };
+  /** Reels from src/data/videos.ts that show this kind of work. */
+  videoIds?: string[];
 }
 
 // Answers repeat only terms the studio already commits to. No prices, durations
@@ -84,6 +86,7 @@ export const services: Service[] = [
       support,
     ],
     project: { href: '/work/walnut-residence/', label: 'See the Walnut Residence' },
+    videoIds: ['DeTSqzszLUH'],
   },
   {
     slug: '3bhk-4bhk-interiors-hyderabad',
@@ -111,6 +114,7 @@ export const services: Service[] = [
       support,
     ],
     project: { href: '/work/ivory-residence/', label: 'See the Ivory Residence' },
+    videoIds: ['DeZCkrkTTf4', 'DeJujLWzNkk', 'Dd_jEgWTPrM', 'DfB14zVRKgp'],
   },
   {
     slug: 'pooja-room-design-hyderabad',
@@ -165,6 +169,7 @@ export const services: Service[] = [
       support,
     ],
     project: { href: '/work/ivory-residence/', label: 'See the Ivory Residence' },
+    videoIds: ['DeJujLWzNkk'],
   },
   {
     slug: 'wardrobe-design-hyderabad',
@@ -194,6 +199,7 @@ export const services: Service[] = [
       support,
     ],
     project: { href: '/work/walnut-residence/', label: 'See the Walnut Residence' },
+    videoIds: ['DfH0TmHzt3E'],
   },
   {
     slug: 'living-room-tv-unit-design-hyderabad',
@@ -223,6 +229,7 @@ export const services: Service[] = [
       support,
     ],
     project: { href: '/work/walnut-residence/', label: 'See the Walnut Residence' },
+    videoIds: ['DeJujLWzNkk', 'DeZCkrkTTf4'],
   },
 ];
 

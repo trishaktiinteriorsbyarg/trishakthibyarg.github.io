@@ -5,7 +5,7 @@ title: Ivory Residence
 thesis: White gloss joinery with glass niches lit from inside, and a pooja niche seen through a doorway.
 typology: Residential
 subtype: Residence
-seoTitle: 'Ivory Residence: white gloss and backlit glass interiors'
+seoTitle: 'White gloss home interiors'
 rooms: [Living, Pooja, Kitchen, Bedrooms]
 materials:
   - White gloss wardrobes
